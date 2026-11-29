@@ -212,8 +212,9 @@ export const PracticeStudio: React.FC<PracticeStudioProps> = ({
 
       {/* ─────────────────────────────────────────────────────────────
           ROW 4: FLOATING BOTTOM TRANSPORT BAR (Sticky on Viewport)
+          On mobile (<lg), positioned above the fixed bottom navigation bar (bottom-[72px])
       ────────────────────────────────────────────────────────────── */}
-      <div className="sticky bottom-4 z-30 pt-1">
+      <div className="sticky bottom-[72px] sm:bottom-[76px] lg:bottom-4 z-30 pt-1">
         <FloatingTransportBar
           currentPattern={pattern}
           isPlaying={isPlaying}

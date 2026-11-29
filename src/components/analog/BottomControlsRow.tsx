@@ -242,97 +242,137 @@ export const BottomControlsRow: React.FC<BottomControlsRowProps> = ({
           <h3 className="font-display text-sm font-bold tracking-tight">Audio Mix</h3>
         </div>
 
-        <div className="space-y-3 py-1">
+        <div className="space-y-3.5 sm:space-y-3 py-1">
           {/* Channel 1: Guitar Acoustics */}
-          <div className="flex items-center space-x-2.5 sm:space-x-3 text-xs">
-            {/* Label column: fixed width of 90px ensures "Guitar" and "Metronome" never push the toggle */}
-            <div className="flex items-center space-x-1.5 w-[88px] sm:w-24 shrink-0">
-              <Guitar className="w-4 h-4 text-analog-secondary shrink-0" />
-              <span className="font-sans text-xs font-bold text-analog-primary truncate">Guitar</span>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 text-xs">
+            {/* Mobile Header: Label on left, Toggle + % on right | sm+: Fixed-width label column */}
+            <div className="flex items-center justify-between sm:justify-start sm:w-24 shrink-0">
+              <div className="flex items-center space-x-1.5">
+                <Guitar className="w-4 h-4 text-analog-secondary shrink-0" />
+                <span className="font-sans text-xs font-bold text-analog-primary">Guitar</span>
+              </div>
+              <div className="flex items-center space-x-2 sm:hidden">
+                <ToggleSwitch
+                  size="sm"
+                  checked={!audioSettings.isGuitarMuted}
+                  onChange={(enabled) =>
+                    onAudioSettingsChange({
+                      ...audioSettings,
+                      isGuitarMuted: !enabled,
+                    })
+                  }
+                  label={audioSettings.isGuitarMuted ? 'Unmute Guitar sound' : 'Mute Guitar sound'}
+                />
+                <span className="font-mono text-xs font-bold text-analog-secondary w-7 text-right">
+                  {audioSettings.isGuitarMuted ? '0%' : `${Math.round(audioSettings.guitarVolume * 100)}%`}
+                </span>
+              </div>
             </div>
 
-            {/* Tactile Toggle Switch */}
-            <div className="shrink-0">
-              <ToggleSwitch
-                size="sm"
-                checked={!audioSettings.isGuitarMuted}
-                onChange={(enabled) =>
+            {/* Desktop / Tablet Controls: Toggle + Slider + Percentage */}
+            <div className="flex items-center space-x-2.5 flex-1 min-w-0">
+              <div className="hidden sm:block shrink-0">
+                <ToggleSwitch
+                  size="sm"
+                  checked={!audioSettings.isGuitarMuted}
+                  onChange={(enabled) =>
+                    onAudioSettingsChange({
+                      ...audioSettings,
+                      isGuitarMuted: !enabled,
+                    })
+                  }
+                  label={audioSettings.isGuitarMuted ? 'Unmute Guitar sound' : 'Mute Guitar sound'}
+                />
+              </div>
+
+              {/* Volume Fader */}
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                disabled={audioSettings.isGuitarMuted}
+                value={audioSettings.guitarVolume}
+                onChange={(e) =>
                   onAudioSettingsChange({
                     ...audioSettings,
-                    isGuitarMuted: !enabled,
+                    guitarVolume: parseFloat(e.target.value),
                   })
                 }
-                label={audioSettings.isGuitarMuted ? 'Unmute Guitar sound' : 'Mute Guitar sound'}
+                className={`flex-1 h-2 sm:h-1.5 rounded-lg appearance-none cursor-pointer bg-analog-border accent-analog-accent min-w-[50px] ${
+                  audioSettings.isGuitarMuted ? 'opacity-40' : ''
+                }`}
               />
+              <span className="hidden sm:inline-block font-mono text-xs font-bold text-analog-secondary w-7 text-right shrink-0">
+                {audioSettings.isGuitarMuted ? '0%' : `${Math.round(audioSettings.guitarVolume * 100)}%`}
+              </span>
             </div>
-
-            {/* Volume Fader */}
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              disabled={audioSettings.isGuitarMuted}
-              value={audioSettings.guitarVolume}
-              onChange={(e) =>
-                onAudioSettingsChange({
-                  ...audioSettings,
-                  guitarVolume: parseFloat(e.target.value),
-                })
-              }
-              className={`flex-1 h-1.5 rounded-lg appearance-none cursor-pointer bg-analog-border accent-analog-accent min-w-[50px] ${
-                audioSettings.isGuitarMuted ? 'opacity-40' : ''
-              }`}
-            />
-            <span className="font-mono text-xs font-bold text-analog-secondary w-7 text-right shrink-0">
-              {audioSettings.isGuitarMuted ? '0%' : `${Math.round(audioSettings.guitarVolume * 100)}%`}
-            </span>
           </div>
 
           {/* Channel 2: Metronome Click */}
-          <div className="flex items-center space-x-2.5 sm:space-x-3 text-xs">
-            {/* Label column: fixed width of 90px ensures "Metronome" (9 chars) NEVER collides with toggle */}
-            <div className="flex items-center space-x-1.5 w-[88px] sm:w-24 shrink-0">
-              <BellRing className="w-4 h-4 text-analog-secondary shrink-0" />
-              <span className="font-sans text-xs font-bold text-analog-primary truncate">Metronome</span>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 text-xs">
+            {/* Mobile Header: Label on left, Toggle + % on right | sm+: Fixed-width label column */}
+            <div className="flex items-center justify-between sm:justify-start sm:w-24 shrink-0">
+              <div className="flex items-center space-x-1.5">
+                <BellRing className="w-4 h-4 text-analog-secondary shrink-0" />
+                <span className="font-sans text-xs font-bold text-analog-primary">Metronome</span>
+              </div>
+              <div className="flex items-center space-x-2 sm:hidden">
+                <ToggleSwitch
+                  size="sm"
+                  checked={!audioSettings.isMetronomeMuted}
+                  onChange={(enabled) =>
+                    onAudioSettingsChange({
+                      ...audioSettings,
+                      isMetronomeMuted: !enabled,
+                    })
+                  }
+                  label={audioSettings.isMetronomeMuted ? 'Unmute Metronome click' : 'Mute Metronome click'}
+                />
+                <span className="font-mono text-xs font-bold text-analog-secondary w-7 text-right">
+                  {audioSettings.isMetronomeMuted ? '0%' : `${Math.round(audioSettings.metronomeVolume * 100)}%`}
+                </span>
+              </div>
             </div>
 
-            {/* Tactile Toggle Switch */}
-            <div className="shrink-0">
-              <ToggleSwitch
-                size="sm"
-                checked={!audioSettings.isMetronomeMuted}
-                onChange={(enabled) =>
+            {/* Desktop / Tablet Controls: Toggle + Slider + Percentage */}
+            <div className="flex items-center space-x-2.5 flex-1 min-w-0">
+              <div className="hidden sm:block shrink-0">
+                <ToggleSwitch
+                  size="sm"
+                  checked={!audioSettings.isMetronomeMuted}
+                  onChange={(enabled) =>
+                    onAudioSettingsChange({
+                      ...audioSettings,
+                      isMetronomeMuted: !enabled,
+                    })
+                  }
+                  label={audioSettings.isMetronomeMuted ? 'Unmute Metronome click' : 'Mute Metronome click'}
+                />
+              </div>
+
+              {/* Volume Fader */}
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                disabled={audioSettings.isMetronomeMuted}
+                value={audioSettings.metronomeVolume}
+                onChange={(e) =>
                   onAudioSettingsChange({
                     ...audioSettings,
-                    isMetronomeMuted: !enabled,
+                    metronomeVolume: parseFloat(e.target.value),
                   })
                 }
-                label={audioSettings.isMetronomeMuted ? 'Unmute Metronome click' : 'Mute Metronome click'}
+                className={`flex-1 h-2 sm:h-1.5 rounded-lg appearance-none cursor-pointer bg-analog-border accent-analog-accent min-w-[50px] ${
+                  audioSettings.isMetronomeMuted ? 'opacity-40' : ''
+                }`}
               />
+              <span className="hidden sm:inline-block font-mono text-xs font-bold text-analog-secondary w-7 text-right shrink-0">
+                {audioSettings.isMetronomeMuted ? '0%' : `${Math.round(audioSettings.metronomeVolume * 100)}%`}
+              </span>
             </div>
-
-            {/* Volume Fader */}
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              disabled={audioSettings.isMetronomeMuted}
-              value={audioSettings.metronomeVolume}
-              onChange={(e) =>
-                onAudioSettingsChange({
-                  ...audioSettings,
-                  metronomeVolume: parseFloat(e.target.value),
-                })
-              }
-              className={`flex-1 h-1.5 rounded-lg appearance-none cursor-pointer bg-analog-border accent-analog-accent min-w-[50px] ${
-                audioSettings.isMetronomeMuted ? 'opacity-40' : ''
-              }`}
-            />
-            <span className="font-mono text-xs font-bold text-analog-secondary w-7 text-right shrink-0">
-              {audioSettings.isMetronomeMuted ? '0%' : `${Math.round(audioSettings.metronomeVolume * 100)}%`}
-            </span>
           </div>
         </div>
       </div>

@@ -24,10 +24,10 @@ export const AnalogChordCard: React.FC<AnalogChordCardProps> = ({
   return (
     <div
       onClick={() => onPreviewSound && onPreviewSound(chordName)}
-      className={`relative p-2.5 rounded-md border transition-all cursor-pointer select-none ${
+      className={`relative p-3 rounded-xl border transition-all cursor-pointer select-none ${
         isActive
-          ? 'bg-analog-elevated border-2 border-analog-accent shadow-sm'
-          : 'bg-analog-surface border-analog-border hover:border-analog-secondary'
+          ? 'bg-analog-elevated border-analog-accent ring-2 ring-analog-accent/40 shadow-xs scale-[1.02]'
+          : 'bg-analog-surface border-analog-border hover:border-analog-secondary/80 shadow-2xs hover:bg-analog-elevated/40'
       }`}
     >
       {/* Top Header */}

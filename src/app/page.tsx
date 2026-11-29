@@ -513,35 +513,35 @@ export default function Home() {
       />
 
       {/* Main Hardware Workspace Area */}
-      <div className="flex-1 lg:pl-64 pb-28 sm:pb-24 lg:pb-12 flex flex-col min-w-0">
+      <div className="flex-1 lg:pl-64 pb-36 sm:pb-32 lg:pb-14 flex flex-col min-w-0">
         {/* Top Header matching reference image: Title + Subtitle + Actions */}
-        <header className="px-3.5 sm:px-6 md:px-8 pt-3 sm:pt-6 md:pt-7 pb-2.5 sm:pb-4 flex items-center justify-between gap-3 select-none">
+        <header className="px-3.5 sm:px-6 md:px-8 pt-3.5 sm:pt-6 md:pt-7 pb-2.5 sm:pb-4 flex items-center justify-between gap-3 select-none">
           <div className="min-w-0">
-            {/* Mobile Header: Brand + Title Pill */}
-            <div className="flex items-center space-x-2 lg:hidden mb-1">
+            {/* Mobile Brand Pill */}
+            <div className="flex items-center space-x-1.5 lg:hidden mb-1">
               <div
-                className="w-6 h-6 rounded-md bg-analog-accent flex items-center justify-center text-white shadow-xs shrink-0"
+                className="w-5 h-5 rounded-md bg-analog-accent flex items-center justify-center text-white shadow-xs shrink-0"
                 style={{
                   clipPath: 'polygon(50% 0%, 100% 35%, 82% 100%, 18% 100%, 0% 35%)',
                 }}
               >
                 <div className="flex items-center space-x-0.5">
-                  <span className="w-0.5 h-1.5 bg-white rounded-full" />
-                  <span className="w-0.5 h-2.5 bg-white rounded-full" />
-                  <span className="w-0.5 h-1.5 bg-white rounded-full" />
+                  <span className="w-0.5 h-1 bg-white rounded-full" />
+                  <span className="w-0.5 h-2 bg-white rounded-full" />
+                  <span className="w-0.5 h-1 bg-white rounded-full" />
                 </div>
               </div>
-              <span className="font-display text-sm font-black tracking-tight text-analog-primary">
+              <span className="font-display text-xs font-black tracking-tight text-analog-primary">
                 StrumGuide
               </span>
-              <span className="px-1.5 py-0.5 rounded-md bg-analog-accent/10 border border-analog-accent/30 font-display text-[10px] font-bold text-analog-accent uppercase">
-                {activeTab}
+              <span className="px-1.5 py-0.5 rounded-md bg-analog-accent/10 border border-analog-accent/30 font-mono text-[9px] font-bold text-analog-accent uppercase">
+                PRO
               </span>
             </div>
 
-            {/* Desktop Section Title */}
-            <h2 className="hidden lg:block font-display text-2xl md:text-3xl font-black text-analog-primary tracking-tight truncate">
-              {activeTab === 'practice' && 'Practice'}
+            {/* Responsive Section Title across Mobile & Desktop */}
+            <h2 className="font-display text-xl sm:text-2xl md:text-3xl font-black text-analog-primary tracking-tight truncate">
+              {activeTab === 'practice' && 'Practice Studio'}
               {activeTab === 'patterns' && 'Patterns Library'}
               {activeTab === 'chords' && 'Guitar Chords'}
               {activeTab === 'progressions' && 'Chord Progressions'}
@@ -558,10 +558,10 @@ export default function Home() {
             {/* Fullscreen Strumming Simulation Button */}
             <button
               onClick={() => setIsSimulationOpen(true)}
-              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-full border border-analog-border bg-analog-surface hover:bg-analog-elevated hover:border-analog-accent font-display text-xs font-bold text-analog-primary transition shadow-xs cursor-pointer"
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-full border border-analog-border bg-analog-surface hover:bg-analog-elevated hover:border-analog-accent font-display text-xs font-bold text-analog-primary transition shadow-xs cursor-pointer group"
               title="Launch Fullscreen Strumming Simulation"
             >
-              <Maximize2 className="w-3.5 h-3.5 text-analog-accent" />
+              <Maximize2 className="w-3.5 h-3.5 text-analog-accent group-hover:scale-110 transition-transform" />
               <span className="hidden sm:inline">Simulation</span>
             </button>
 
