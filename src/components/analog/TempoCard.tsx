@@ -189,9 +189,9 @@ export const TempoCard: React.FC<TempoCardProps> = ({
       </div>
 
       {/* Main Instrument Cluster */}
-      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 flex-1 my-auto py-1">
+      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3 flex-1 my-auto py-1">
         {/* BPM Big Number Display */}
-        <div className="flex flex-col min-w-[55px] sm:min-w-[70px]">
+        <div className="flex flex-col min-w-[50px] sm:min-w-[70px]">
           <span className="font-display text-3xl sm:text-4xl font-black text-analog-primary leading-none tracking-tight">
             {bpm}
           </span>

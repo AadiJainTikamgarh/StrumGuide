@@ -180,7 +180,7 @@ export const ChordExplorerView: React.FC<ChordExplorerViewProps> = ({
           {/* Realistic High-Contrast Fretboard Canvas */}
           <div className="p-4 sm:p-6 rounded-2xl bg-analog-bg border border-analog-border flex flex-col items-center select-none overflow-x-auto no-scrollbar">
             {/* Top X / O indicators */}
-            <div className="w-72 sm:w-80 flex justify-between px-3 text-xs font-mono font-bold mb-1.5">
+            <div className="w-full max-w-[280px] sm:max-w-[320px] flex justify-between px-3 text-xs font-mono font-bold mb-1.5">
               {chordDef.frets.map((f, i) => (
                 <span
                   key={i}
@@ -198,10 +198,10 @@ export const ChordExplorerView: React.FC<ChordExplorerViewProps> = ({
             </div>
 
             {/* Guitar Nut Bone Line */}
-            <div className="w-72 sm:w-80 h-2.5 bg-gradient-to-r from-analog-secondary/80 via-analog-secondary to-analog-secondary/80 rounded-xs shadow-xs mb-0.5" />
+            <div className="w-full max-w-[280px] sm:max-w-[320px] h-2.5 bg-gradient-to-r from-analog-secondary/80 via-analog-secondary to-analog-secondary/80 rounded-xs shadow-xs mb-0.5" />
 
             {/* Frets 1 to 5 Grid */}
-            <div className="w-72 sm:w-80 border-l-2 border-r-2 border-analog-border bg-analog-surface/40 shadow-inner">
+            <div className="w-full max-w-[280px] sm:max-w-[320px] border-l-2 border-r-2 border-analog-border bg-analog-surface/40 shadow-inner">
               {[1, 2, 3, 4, 5].map((fret) => (
                 <div
                   key={fret}
@@ -242,7 +242,7 @@ export const ChordExplorerView: React.FC<ChordExplorerViewProps> = ({
             </div>
 
             {/* String tuning notes and frequencies */}
-            <div className="w-72 sm:w-80 flex justify-between px-3 text-[10px] font-mono text-analog-secondary mt-3">
+            <div className="w-full max-w-[280px] sm:max-w-[320px] flex justify-between px-3 text-[10px] font-mono text-analog-secondary mt-3">
               {STRINGS_INFO.map((str) => (
                 <div key={str.num} className="w-6 text-center">
                   <span className="font-bold text-analog-primary block">{str.note}</span>
@@ -253,7 +253,7 @@ export const ChordExplorerView: React.FC<ChordExplorerViewProps> = ({
           </div>
 
           {/* Strumming Stroke Range Advice */}
-          <div className="p-3.5 rounded-xl bg-analog-bg border border-analog-border flex items-center justify-between text-xs font-mono">
+          <div className="p-3.5 rounded-xl bg-analog-bg border border-analog-border flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 text-xs font-mono">
             <div className="flex items-center space-x-2">
               <span className="font-display font-bold text-analog-primary uppercase">Strumming Range:</span>
               <span className="text-analog-secondary font-semibold">

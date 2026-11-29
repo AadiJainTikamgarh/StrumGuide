@@ -109,7 +109,7 @@ export const PatternLibraryView: React.FC<PatternLibraryViewProps> = ({
             <div
               key={pattern.id}
               onClick={() => onSelectPattern(pattern)}
-              className="p-4 px-6 flex items-center justify-between hover:bg-analog-elevated/40 transition cursor-pointer group"
+              className="p-3.5 sm:p-4 px-3.5 sm:px-6 flex items-center justify-between hover:bg-analog-elevated/40 transition cursor-pointer group"
             >
               {/* Play Button & Title */}
               <div className="flex items-center space-x-4">

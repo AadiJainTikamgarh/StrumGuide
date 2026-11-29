@@ -204,76 +204,76 @@ export const PatternSequencerCard: React.FC<PatternSequencerCardProps> = ({
           </button>
         </div>
 
-        {/* Center: Interactive Beat Slots Grid (8 cols on desktop) */}
+        {/* Center: Interactive Beat Slots Grid (8 cols on desktop, responsive for 6, 8, 12, 16 slots) */}
         <div className="lg:col-span-8 flex flex-col min-w-0">
-          <div className="w-full overflow-visible py-2 px-1">
-            <div className="w-full">
-              {/* Beat Numbers Above Slots */}
-              <div className="grid grid-cols-8 gap-1.5 sm:gap-2 mb-1 px-0.5 text-center font-display items-end">
-                {visibleSlots.map((s, idx) => {
-                  const isDownbeat = !!s.subdivisionLabel.match(/[0-9]/);
-                  return (
+          <div className="w-full overflow-visible py-1 px-0.5">
+            <div
+              className={`grid gap-1.5 sm:gap-2 ${
+                slotsPerBar === 6
+                  ? 'grid-cols-6'
+                  : slotsPerBar === 12
+                  ? 'grid-cols-6 md:grid-cols-12'
+                  : slotsPerBar === 16
+                  ? 'grid-cols-8 md:grid-cols-16'
+                  : 'grid-cols-8'
+              }`}
+            >
+              {visibleSlots.map((slot, idx) => {
+                const isCurrent = isPlaying && currentSlotIndex % slotsPerBar === idx;
+                const isDownbeat = !!slot.subdivisionLabel.match(/[0-9]/);
+
+                // Style matching reference UI
+                let bgStyle = 'bg-analog-elevated/70 border-analog-border text-analog-secondary';
+                let icon = <Minus className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />;
+
+                if (slot.action === 'DOWN') {
+                  bgStyle = 'bg-strum-down border-strum-down text-white shadow-xs';
+                  icon = <ArrowDown className="w-4 h-4 sm:w-5 sm:h-5 stroke-[3]" />;
+                } else if (slot.action === 'UP') {
+                  bgStyle = 'bg-strum-up border-strum-up text-white shadow-xs';
+                  icon = <ArrowUp className="w-4 h-4 sm:w-5 sm:h-5 stroke-[3]" />;
+                } else if (slot.action === 'GHOST') {
+                  bgStyle = 'bg-analog-surface border-2 border-dashed border-analog-secondary text-analog-secondary';
+                  icon = <Ghost className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
+                } else if (slot.action === 'MUTE') {
+                  bgStyle = 'bg-strum-mute border-strum-mute text-white shadow-xs';
+                  icon = <X className="w-4 h-4 sm:w-5 sm:h-5 stroke-[3]" />;
+                }
+
+                return (
+                  <div key={slot.id} className="relative flex flex-col items-center">
+                    {/* Beat / Subdivision Label directly above each keycap */}
                     <span
-                      key={`lbl-${idx}`}
-                      className={
+                      className={`h-4 sm:h-5 flex items-center justify-center font-display ${
                         isDownbeat
                           ? 'text-analog-primary font-black text-xs sm:text-sm leading-none'
                           : 'text-analog-secondary/75 font-mono font-bold text-[10px] sm:text-xs leading-none'
-                      }
+                      }`}
                     >
-                      {s.subdivisionLabel}
+                      {slot.subdivisionLabel}
                     </span>
-                  );
-                })}
-              </div>
 
-              {/* Rhythm Keycap Slots */}
-              <div className="grid grid-cols-8 gap-1.5 sm:gap-2">
-                {visibleSlots.map((slot, idx) => {
-                  const isCurrent = isPlaying && currentSlotIndex % slotsPerBar === idx;
-
-                  // Style matching reference UI
-                  let bgStyle = 'bg-analog-elevated/70 border-analog-border text-analog-secondary';
-                  let icon = <Minus className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />;
-
-                  if (slot.action === 'DOWN') {
-                    bgStyle = 'bg-strum-down border-strum-down text-white shadow-xs';
-                    icon = <ArrowDown className="w-4 h-4 sm:w-5 sm:h-5 stroke-[3]" />;
-                  } else if (slot.action === 'UP') {
-                    bgStyle = 'bg-strum-up border-strum-up text-white shadow-xs';
-                    icon = <ArrowUp className="w-4 h-4 sm:w-5 sm:h-5 stroke-[3]" />;
-                  } else if (slot.action === 'GHOST') {
-                    bgStyle = 'bg-analog-surface border-2 border-dashed border-analog-secondary text-analog-secondary';
-                    icon = <Ghost className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
-                  } else if (slot.action === 'MUTE') {
-                    bgStyle = 'bg-strum-mute border-strum-mute text-white shadow-xs';
-                    icon = <X className="w-4 h-4 sm:w-5 sm:h-5 stroke-[3]" />;
-                  }
-
-                  return (
-                    <div key={slot.id} className="relative flex flex-col items-center">
-                      {/* Top Orange Carrot / Pointer Triangle on Active Step */}
-                      <div className="h-2 flex items-center justify-center">
-                        {isCurrent && (
-                          <div className="w-0 h-0 border-l-[4px] sm:border-l-[5px] border-l-transparent border-r-[4px] sm:border-r-[5px] border-r-transparent border-t-[5px] sm:border-t-[6px] border-t-analog-accent animate-bounce" />
-                        )}
-                      </div>
-
-                      {/* Key Button */}
-                      <motion.button
-                        whileTap={{ scale: 0.93 }}
-                        onClick={() => onSlotCycleAction(idx)}
-                        className={`w-full h-11 sm:h-14 rounded-xl border flex items-center justify-center transition-all cursor-pointer ${bgStyle} ${
-                          isCurrent ? 'ring-2 ring-analog-accent ring-offset-2 ring-offset-analog-surface scale-[1.02] z-10' : ''
-                        }`}
-                        title={`Click to cycle action (${slot.action})`}
-                      >
-                        {icon}
-                      </motion.button>
+                    {/* Top Carrot / Pointer Indicator on Active Step */}
+                    <div className="h-2 flex items-center justify-center my-0.5">
+                      {isCurrent && (
+                        <div className="w-0 h-0 border-l-[3.5px] sm:border-l-[5px] border-l-transparent border-r-[3.5px] sm:border-r-[5px] border-r-transparent border-t-[5px] sm:border-t-[6px] border-t-analog-accent animate-bounce" />
+                      )}
                     </div>
-                  );
-                })}
-              </div>
+
+                    {/* Rhythm Keycap Button */}
+                    <motion.button
+                      whileTap={{ scale: 0.93 }}
+                      onClick={() => onSlotCycleAction(idx)}
+                      className={`w-full h-11 sm:h-14 rounded-xl border flex items-center justify-center transition-all cursor-pointer ${bgStyle} ${
+                        isCurrent ? 'ring-2 ring-analog-accent ring-offset-2 ring-offset-analog-surface scale-[1.02] z-10' : ''
+                      }`}
+                      title={`Click to cycle action (${slot.action})`}
+                    >
+                      {icon}
+                    </motion.button>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

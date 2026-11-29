@@ -205,47 +205,14 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
         />
 
         {/* ─────────────────────────────────────────────────────────────
-            MOBILE PORTRAIT ORIENTATION BANNER
-        ────────────────────────────────────────────────────────────── */}
-        {isPortraitMobile && !dismissPortraitWarning && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="absolute top-2 inset-x-3 z-50 rounded-xl border border-analog-accent/40 bg-zinc-900/95 backdrop-blur-md p-3.5 shadow-2xl flex items-center justify-between gap-3"
-          >
-            <div className="flex items-center space-x-2.5">
-              <div className="w-8 h-8 rounded-lg bg-analog-accent/20 text-analog-accent flex items-center justify-center shrink-0">
-                <Smartphone className="w-4 h-4 rotate-90 animate-pulse" />
-              </div>
-              <div>
-                <p className="font-display text-xs font-bold text-white leading-tight">
-                  Rotate Phone to Landscape
-                </p>
-                <p className="text-[10px] text-zinc-400 mt-0.5">
-                  Landscape gives a spacious widescreen view of the rhythm arrow flow while holding your guitar!
-                </p>
-              </div>
-            </div>
-
-            <button
-              onClick={() => setDismissPortraitWarning(true)}
-              className="px-2.5 py-1 rounded-md bg-zinc-800 text-[10px] font-mono text-zinc-300 hover:text-white shrink-0"
-            >
-              Continue
-            </button>
-          </motion.div>
-        )}
-
-        {/* ─────────────────────────────────────────────────────────────
             TOP HUD: NAVIGATION + LIVE STATUS + ACTIVE CHORD PICKER
         ────────────────────────────────────────────────────────────── */}
-        <header className="relative z-30 px-3 sm:px-6 pt-3 pb-2 flex items-center justify-between gap-2 sm:gap-4 border-b border-zinc-800/80 bg-zinc-950/70 backdrop-blur-md">
+        <header className="relative z-30 px-2.5 sm:px-6 pt-2 sm:pt-3 pb-1.5 sm:pb-2 flex items-center justify-between gap-2 sm:gap-4 border-b border-zinc-800/80 bg-zinc-950/70 backdrop-blur-md">
           {/* Top Left: Exit Simulation & Fullscreen toggle */}
           <div className="flex items-center space-x-2">
             <button
               onClick={onClose}
-              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-700/80 text-zinc-300 hover:text-white hover:bg-zinc-800 hover:border-analog-accent transition cursor-pointer text-xs font-bold"
+              className="flex items-center space-x-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-zinc-900 border border-zinc-700/80 text-zinc-300 hover:text-white hover:bg-zinc-800 hover:border-analog-accent transition cursor-pointer text-xs font-bold"
               title="Exit Fullscreen Simulation (Esc)"
             >
               <X className="w-4 h-4 text-analog-accent" />
@@ -266,13 +233,13 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
 
           {/* Top Center: Simulation Title & Live Status */}
           <div className="flex items-center space-x-2.5">
-            <div className="flex items-center space-x-2 px-3 py-1 rounded-full bg-zinc-900/90 border border-zinc-800">
+            <div className="flex items-center space-x-2 px-2.5 sm:px-3 py-1 rounded-full bg-zinc-900/90 border border-zinc-800">
               <span
                 className={`w-2 h-2 rounded-full ${
                   isPlaying ? 'bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]' : 'bg-zinc-500'
                 }`}
               />
-              <span className="font-display text-xs font-bold text-zinc-200 tracking-wide">
+              <span className="font-display text-[11px] sm:text-xs font-bold text-zinc-200 tracking-wide">
                 {isPlaying ? 'LIVE SIMULATION' : 'SIMULATION READY'}
               </span>
               <span className="text-zinc-600 font-mono text-xs">|</span>
@@ -286,7 +253,7 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
               <select
                 value={activeChord}
                 onChange={(e) => onSelectSingleChord(e.target.value)}
-                className="appearance-none pl-3 pr-7 py-1.5 rounded-xl bg-zinc-900 border border-zinc-700/80 text-xs font-display font-bold text-white hover:border-analog-accent cursor-pointer truncate"
+                className="appearance-none pl-2.5 sm:pl-3 pr-6 sm:pr-7 py-1 sm:py-1.5 rounded-xl bg-zinc-900 border border-zinc-700/80 text-xs font-display font-bold text-white hover:border-analog-accent cursor-pointer truncate max-w-[120px] sm:max-w-none"
               >
                 {ALL_CHORDS.map((c) => (
                   <option key={c} value={c} className="bg-zinc-900 text-white">
@@ -294,40 +261,73 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-2 top-2.5 pointer-events-none" />
+              <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-2 top-2 sm:top-2.5 pointer-events-none" />
             </div>
 
-            <div className="w-10 h-8 rounded-lg bg-analog-accent text-white flex flex-col items-center justify-center font-display font-black text-sm shadow-xs shrink-0">
+            <div className="w-9 sm:w-10 h-7 sm:h-8 rounded-lg bg-analog-accent text-white flex flex-col items-center justify-center font-display font-black text-xs sm:text-sm shadow-xs shrink-0">
               {activeChord}
             </div>
           </div>
         </header>
 
         {/* ─────────────────────────────────────────────────────────────
+            MOBILE PORTRAIT ORIENTATION BANNER (In-flow below header)
+        ────────────────────────────────────────────────────────────── */}
+        {isPortraitMobile && !dismissPortraitWarning && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="relative z-30 mx-2.5 sm:mx-4 mt-2 mb-1 rounded-xl border border-analog-accent/40 bg-zinc-900/95 backdrop-blur-md p-3 shadow-xl flex items-center justify-between gap-3 shrink-0"
+          >
+            <div className="flex items-center space-x-2.5 min-w-0">
+              <div className="w-7 h-7 rounded-lg bg-analog-accent/20 text-analog-accent flex items-center justify-center shrink-0">
+                <Smartphone className="w-3.5 h-3.5 rotate-90 animate-pulse" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-display text-xs font-bold text-white leading-tight">
+                  Rotate Phone to Landscape
+                </p>
+                <p className="text-[10px] text-zinc-400 mt-0.5 leading-tight truncate">
+                  Widescreen flow makes strumming easier while holding your guitar!
+                </p>
+              </div>
+            </div>
+
+            <button
+              onClick={() => setDismissPortraitWarning(true)}
+              className="px-2.5 py-1 rounded-md bg-zinc-800 text-[10px] font-mono font-bold text-zinc-300 hover:text-white shrink-0 cursor-pointer"
+            >
+              Continue
+            </button>
+          </motion.div>
+        )}
+
+        {/* ─────────────────────────────────────────────────────────────
             MAIN ARENA: HERO STRUMMING PATTERN FLOW (CENTER STAGE)
             The entire strum is displayed large & centered; focusing on the current stroke!
         ────────────────────────────────────────────────────────────── */}
-        <main className="relative z-20 flex-1 flex flex-col justify-center items-center px-3 sm:px-8 md:px-12 py-4 max-w-5xl mx-auto w-full min-h-0 select-none">
+        <main className="relative z-20 flex-1 flex flex-col justify-center items-center px-2.5 sm:px-8 md:px-12 py-2 sm:py-4 landscape:py-1 max-w-5xl mx-auto w-full min-h-0 select-none">
           
           {/* Live Focal Stroke Indicator Banner */}
-          <div className="flex flex-col sm:flex-row items-center justify-between w-full mb-4 sm:mb-6 px-1 gap-2">
-            <div className="flex items-center space-x-2.5">
+          <div className="flex flex-col sm:flex-row items-center justify-between w-full mb-2.5 sm:mb-4 landscape:mb-1.5 px-1 gap-1.5 sm:gap-2">
+            <div className="flex items-center space-x-2 sm:space-x-2.5">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={`${currentSlotIndex}-${currentAction}-${currentDirection}-${isPlaying}`}
                   initial={{ scale: 0.9, opacity: 0.8 }}
                   animate={{ scale: 1, opacity: 1 }}
                   exit={{ scale: 0.9, opacity: 0 }}
-                  className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-display font-black tracking-wide flex items-center space-x-2 shadow-md border ${
+                  className={`px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-display font-black tracking-wide flex items-center space-x-1.5 sm:space-x-2 shadow-md border ${
                     isPlaying ? actionVisuals.badgeBg : 'bg-zinc-900 text-zinc-400 border-zinc-800'
                   }`}
                 >
                   {isPlaying ? (
                     <>
                       {currentDirection === 'down' ? (
-                        <ArrowDown className="w-4 h-4 stroke-[3]" />
+                        <ArrowDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3]" />
                       ) : currentDirection === 'up' ? (
-                        <ArrowUp className="w-4 h-4 stroke-[3]" />
+                        <ArrowUp className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3]" />
                       ) : (
                         <span className="font-mono text-xs font-black">{actionVisuals.icon}</span>
                       )}
@@ -339,23 +339,23 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
                 </motion.div>
               </AnimatePresence>
 
-              <span className="font-mono text-xs text-zinc-400">
+              <span className="font-mono text-[11px] sm:text-xs text-zinc-400">
                 {isPlaying ? `Beat ${currentBeat} · ${currentSubdivision}` : `${pattern.name}`}
               </span>
             </div>
 
-            <div className="text-xs font-mono text-zinc-400">
+            <div className="text-[11px] sm:text-xs font-mono text-zinc-400">
               Step <span className="text-white font-bold">{isPlaying ? currentSlotIndex + 1 : 1}</span> of {totalSlots}
             </div>
           </div>
 
           {/* ─── MASSIVE HERO STRUM FLOW GRID ─── */}
           <div
-            className={`grid gap-2 sm:gap-3 md:gap-4 w-full ${
+            className={`grid gap-1.5 sm:gap-3 md:gap-4 w-full ${
               totalSlots === 8
                 ? 'grid-cols-4 sm:grid-cols-8'
                 : totalSlots === 16
-                ? 'grid-cols-4 sm:grid-cols-8 md:grid-cols-16'
+                ? 'grid-cols-4 sm:grid-cols-8 md:grid-cols-16 landscape:grid-cols-8 landscape:md:grid-cols-16'
                 : 'grid-flow-col auto-cols-fr'
             }`}
           >
@@ -372,10 +372,10 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
                 <motion.div
                   key={slot.id}
                   animate={{
-                    scale: isCurrent ? 1.12 : 1,
+                    scale: isCurrent ? 1.08 : 1,
                   }}
                   transition={{ type: 'spring', stiffness: 500, damping: 25 }}
-                  className={`relative flex flex-col items-center justify-between py-4 sm:py-6 md:py-8 px-2 rounded-2xl border transition-all duration-150 h-32 sm:h-44 md:h-52 ${
+                  className={`relative flex flex-col items-center justify-between py-2.5 sm:py-5 md:py-7 px-1.5 sm:px-2 rounded-xl sm:rounded-2xl border transition-all duration-150 h-24 sm:h-36 md:h-48 landscape:h-20 landscape:py-1 ${
                     isCurrent
                       ? isDown
                         ? 'bg-analog-accent text-white border-white ring-4 ring-analog-accent/60 shadow-[0_0_35px_rgba(228,91,56,0.6)] z-20'
@@ -391,35 +391,35 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
                 >
                   {/* Active slot indicator beacon */}
                   {isCurrent && (
-                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-white shadow-md animate-ping" />
+                    <div className="absolute -top-2.5 sm:-top-3 left-1/2 -translate-x-1/2 w-2.5 sm:w-3 h-2.5 sm:h-3 rounded-full bg-white shadow-md animate-ping" />
                   )}
 
                   {/* Beat / Subdivision Label */}
-                  <span className="text-xs sm:text-sm md:text-base font-mono font-black tracking-wider opacity-90">
+                  <span className="text-[10px] sm:text-xs md:text-sm font-mono font-black tracking-wider opacity-90 leading-none">
                     {slot.subdivisionLabel}
                   </span>
 
                   {/* Large Hero Arrow / Action Icon */}
                   <div className="my-auto flex items-center justify-center">
                     {isDown && (
-                      <ArrowDown className={`w-8 h-8 sm:w-11 sm:h-11 md:w-14 md:h-14 stroke-[3.2] ${isCurrent ? 'animate-bounce' : ''}`} />
+                      <ArrowDown className={`w-6 h-6 sm:w-10 sm:h-10 md:w-12 md:h-12 landscape:w-5 landscape:h-5 stroke-[3.2] ${isCurrent ? 'animate-bounce' : ''}`} />
                     )}
                     {isUp && (
-                      <ArrowUp className={`w-8 h-8 sm:w-11 sm:h-11 md:w-14 md:h-14 stroke-[3.2] ${isCurrent ? 'animate-bounce' : ''}`} />
+                      <ArrowUp className={`w-6 h-6 sm:w-10 sm:h-10 md:w-12 md:h-12 landscape:w-5 landscape:h-5 stroke-[3.2] ${isCurrent ? 'animate-bounce' : ''}`} />
                     )}
                     {isMute && (
-                      <span className="font-display font-black text-2xl sm:text-3xl md:text-4xl">✕</span>
+                      <span className="font-display font-black text-xl sm:text-3xl md:text-4xl landscape:text-lg">✕</span>
                     )}
                     {isGhost && (
-                      <span className="font-display font-black text-2xl sm:text-3xl md:text-4xl opacity-50">⇣</span>
+                      <span className="font-display font-black text-xl sm:text-3xl md:text-4xl landscape:text-lg opacity-50">⇣</span>
                     )}
                     {isRest && (
-                      <span className="font-display font-bold text-2xl sm:text-3xl md:text-4xl tracking-widest opacity-60">—</span>
+                      <span className="font-display font-bold text-xl sm:text-3xl md:text-4xl landscape:text-lg tracking-widest opacity-60">—</span>
                     )}
                   </div>
 
                   {/* Action text tag */}
-                  <span className="text-[9px] sm:text-[10px] md:text-xs font-display font-black tracking-widest uppercase opacity-80 leading-none">
+                  <span className="text-[8px] sm:text-[9.5px] md:text-xs font-display font-black tracking-widest uppercase opacity-80 leading-none">
                     {isDown ? 'DOWN' : isUp ? 'UP' : isMute ? 'MUTE' : isGhost ? 'GHOST' : 'REST'}
                   </span>
                 </motion.div>
@@ -428,7 +428,7 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
           </div>
 
           {/* Subtitle cadence info */}
-          <div className="mt-4 sm:mt-6 text-center text-xs font-mono text-zinc-500">
+          <div className="mt-2.5 sm:mt-4 landscape:mt-1 text-center text-[10px] sm:text-xs font-mono text-zinc-500">
             {pattern.name} · {pattern.timeSignature} · {pattern.subdivision}s · Chord: <span className="text-analog-accent font-bold">{activeChord}</span>
           </div>
         </main>
@@ -436,17 +436,17 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
         {/* ─────────────────────────────────────────────────────────────
             BOTTOM HUD: FLOATING TRANSPORT CONTROLS & HOTKEY HINTS
         ────────────────────────────────────────────────────────────── */}
-        <footer className="relative z-30 px-3 sm:px-6 pt-2 pb-3 sm:pb-4 border-t border-zinc-800/80 bg-zinc-950/70 backdrop-blur-md flex flex-col items-center gap-2">
+        <footer className="relative z-30 px-2.5 sm:px-6 pt-1.5 sm:pt-2 pb-2.5 sm:pb-3 border-t border-zinc-800/80 bg-zinc-950/70 backdrop-blur-md flex flex-col items-center gap-1.5 sm:gap-2">
           {/* Transport Console & Tempo Adjuster */}
-          <div className="flex flex-wrap items-center justify-between w-full max-w-4xl gap-2.5 sm:gap-3">
+          <div className="flex flex-wrap items-center justify-center sm:justify-between w-full max-w-4xl gap-2 sm:gap-3">
             {/* Playback Play / Pause */}
             <div className="flex items-center space-x-2">
               <button
                 onClick={onTogglePlay}
-                className="px-4 py-2 rounded-xl bg-analog-accent hover:bg-analog-accent/90 text-white font-display text-xs font-bold flex items-center space-x-2 shadow-lg transition cursor-pointer"
+                className="px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-analog-accent hover:bg-analog-accent/90 text-white font-display text-xs font-bold flex items-center space-x-2 shadow-lg transition cursor-pointer"
               >
                 {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
-                <span>{isPlaying ? 'Pause' : 'Start Simulation'}</span>
+                <span>{isPlaying ? 'Pause' : 'Start Sim'}</span>
               </button>
 
               <button
