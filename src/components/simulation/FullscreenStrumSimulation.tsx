@@ -15,23 +15,10 @@ import {
   ArrowDown,
   ArrowUp,
   Smartphone,
-  Radio,
-  Sparkles,
   Music,
 } from 'lucide-react';
 import { StrumPattern, StrumAction, AudioSettings, ChordMode } from '@/types/strum';
 import { ALL_CHORDS, CHORD_LIBRARY } from '@/constants/chords';
-import { ExtendedChordDefinition } from '@/data/chords';
-
-// 6 Guitar string labels from Low E (String 6) down to High E (String 1)
-const STRING_CONFIG = [
-  { index: 0, num: 6, note: 'E', label: '6th (Low E)' },
-  { index: 1, num: 5, note: 'A', label: '5th (A)' },
-  { index: 2, num: 4, note: 'D', label: '4th (D)' },
-  { index: 3, num: 3, note: 'G', label: '3rd (G)' },
-  { index: 4, num: 2, note: 'B', label: '2nd (B)' },
-  { index: 5, num: 1, note: 'e', label: '1st (High E)' },
-];
 
 interface FullscreenStrumSimulationProps {
   isOpen: boolean;
@@ -83,64 +70,15 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
   const [isPortraitMobile, setIsPortraitMobile] = useState<boolean>(false);
   const [dismissPortraitWarning, setDismissPortraitWarning] = useState<boolean>(false);
 
-  // Active chord definition
-  const chordDef = useMemo<ExtendedChordDefinition>(() => {
-    return (CHORD_LIBRARY[activeChord] as ExtendedChordDefinition) || (CHORD_LIBRARY.G as ExtendedChordDefinition);
-  }, [activeChord]);
-
-  // Which strings are active vs muted for the current chord
-  const stringStatuses = useMemo(() => {
-    return STRING_CONFIG.map((str) => {
-      const fret = chordDef.frets[str.index];
-      const fingering = chordDef.fingering ? chordDef.fingering[str.index] : undefined;
-      return {
-        ...str,
-        fret,
-        fingering,
-        isMuted: fret === -1,
-        isOpen: fret === 0,
-        isFretted: fret > 0,
-      };
-    });
-  }, [chordDef]);
-
-  // Musical string range guidance based on chord base string
-  const stringGuidance = useMemo(() => {
-    const base = chordDef.baseString ?? 0;
-    if (base === 0) {
-      return {
-        target: 'All 6 Strings',
-        detail: 'Sweep all 6 strings from Low E (6th) to High E (1st)',
-        skipNotice: null,
-      };
-    } else if (base === 1) {
-      return {
-        target: 'Strings 5 → 1',
-        detail: 'Sweep from A string downwards · Skip Low E (6th)',
-        skipNotice: 'Skip Low E (String 6)',
-      };
-    } else {
-      return {
-        target: 'Strings 4 → 1',
-        detail: 'Sweep from D string downwards · Skip Strings 6 & 5',
-        skipNotice: 'Skip Low E & A (Strings 6 & 5)',
-      };
-    }
-  }, [chordDef]);
-
   // Visual styling parameters based on current action & direction
   const actionVisuals = useMemo(() => {
     if (currentAction === 'REST') {
       return {
         type: 'REST',
         title: 'REST & SUSTAIN',
-        subtitle: 'Maintain rhythmic arm motion · Let previous chord ring out',
         badgeBg: 'bg-zinc-800 text-zinc-300 border-zinc-700',
-        glowColor: 'rgba(113, 113, 122, 0.25)',
-        arrowColor: 'text-zinc-400',
-        cardBorder: 'border-zinc-700/80',
-        bgGradient: 'from-zinc-900/90 via-zinc-900/60 to-zinc-950/90',
-        iconType: 'rest',
+        glowColor: 'rgba(113, 113, 122, 0.2)',
+        icon: '—',
       };
     }
 
@@ -148,13 +86,9 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
       return {
         type: 'GHOST',
         title: 'GHOST / AIR STRUM',
-        subtitle: 'Swing strumming hand in rhythm without striking strings',
         badgeBg: 'bg-zinc-800/90 text-zinc-300 border-dashed border-zinc-500',
-        glowColor: 'rgba(161, 161, 170, 0.25)',
-        arrowColor: 'text-zinc-400',
-        cardBorder: 'border-dashed border-zinc-600',
-        bgGradient: 'from-zinc-900/80 via-zinc-900/50 to-zinc-950/80',
-        iconType: currentDirection === 'down' ? 'ghost-down' : 'ghost-up',
+        glowColor: 'rgba(161, 161, 170, 0.2)',
+        icon: currentDirection === 'down' ? '⇣' : '⇡',
       };
     }
 
@@ -162,13 +96,9 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
       return {
         type: 'MUTE',
         title: 'PERCUSSIVE SLAP',
-        subtitle: 'Chop down across strings with the heel of your hand on the beat',
         badgeBg: 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30',
-        glowColor: 'rgba(217, 119, 6, 0.4)',
-        arrowColor: 'text-amber-400',
-        cardBorder: 'border-amber-600/60',
-        bgGradient: 'from-amber-950/50 via-zinc-900/80 to-zinc-950/90',
-        iconType: 'mute',
+        glowColor: 'rgba(217, 119, 6, 0.35)',
+        icon: '✕',
       };
     }
 
@@ -176,28 +106,20 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
       return {
         type: 'DOWN',
         title: 'DOWN STRUM',
-        subtitle: `Sweep downwards from bass towards treble · ${stringGuidance.target}`,
         badgeBg: 'bg-analog-accent text-white border-orange-500 shadow-lg shadow-analog-accent/30',
-        glowColor: 'rgba(228, 91, 56, 0.45)',
-        arrowColor: 'text-analog-accent',
-        cardBorder: 'border-analog-accent/60',
-        bgGradient: 'from-orange-950/50 via-zinc-900/85 to-zinc-950/90',
-        iconType: 'down',
+        glowColor: 'rgba(228, 91, 56, 0.4)',
+        icon: '↓',
       };
     } else {
       return {
         type: 'UP',
         title: 'UP STRUM',
-        subtitle: `Sweep upwards catching treble strings (1st → 3rd/4th)`,
         badgeBg: 'bg-sky-500 text-white border-sky-400 shadow-lg shadow-sky-500/30',
-        glowColor: 'rgba(14, 165, 233, 0.45)',
-        arrowColor: 'text-sky-400',
-        cardBorder: 'border-sky-500/60',
-        bgGradient: 'from-sky-950/50 via-zinc-900/85 to-zinc-950/90',
-        iconType: 'up',
+        glowColor: 'rgba(14, 165, 233, 0.4)',
+        icon: '↑',
       };
     }
-  }, [currentAction, currentDirection, stringGuidance]);
+  }, [currentAction, currentDirection]);
 
   // Detect mobile portrait orientation
   useEffect(() => {
@@ -266,9 +188,7 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
 
   if (!isOpen) return null;
 
-  // Active pattern slots count
   const totalSlots = pattern.slots.length;
-  const isMultiBar = totalSlots > 8;
 
   return (
     <AnimatePresence>
@@ -303,7 +223,7 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
                   Rotate Phone to Landscape
                 </p>
                 <p className="text-[10px] text-zinc-400 mt-0.5">
-                  Landscape gives a spacious widescreen view of the rhythm arrow while holding your guitar!
+                  Landscape gives a spacious widescreen view of the rhythm arrow flow while holding your guitar!
                 </p>
               </div>
             </div>
@@ -353,7 +273,7 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
                 }`}
               />
               <span className="font-display text-xs font-bold text-zinc-200 tracking-wide">
-                {isPlaying ? 'LIVE SIMULATION' : 'SIMULATION PAUSED'}
+                {isPlaying ? 'LIVE SIMULATION' : 'SIMULATION READY'}
               </span>
               <span className="text-zinc-600 font-mono text-xs">|</span>
               <span className="font-mono text-xs font-bold text-analog-accent">{bpm} BPM</span>
@@ -384,259 +304,133 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
         </header>
 
         {/* ─────────────────────────────────────────────────────────────
-            MAIN ARENA: FULL PATTERN STRIP (TOP) + HERO ARROW SPOTLIGHT (CENTER)
+            MAIN ARENA: HERO STRUMMING PATTERN FLOW (CENTER STAGE)
+            The entire strum is displayed large & centered; focusing on the current stroke!
         ────────────────────────────────────────────────────────────── */}
-        <main className="relative z-20 flex-1 flex flex-col justify-between items-center px-3 sm:px-6 md:px-12 py-3 sm:py-5 max-w-6xl mx-auto w-full min-h-0 overflow-y-auto no-scrollbar">
+        <main className="relative z-20 flex-1 flex flex-col justify-center items-center px-3 sm:px-8 md:px-12 py-4 max-w-5xl mx-auto w-full min-h-0 select-none">
           
-          {/* ───────────────────────────────────────────────────────────
-              1. FULL STRUMMING PATTERN STRIP ("WHOLE STRUM DISPLAYED")
-          ──────────────────────────────────────────────────────────── */}
-          <section className="w-full bg-zinc-900/70 border border-zinc-800/90 backdrop-blur-md rounded-2xl p-2.5 sm:p-4 shadow-xl">
-            <div className="flex items-center justify-between mb-2 px-1">
-              <div className="flex items-center space-x-2">
-                <Music className="w-3.5 h-3.5 text-analog-accent" />
-                <span className="font-display text-xs font-bold uppercase tracking-wider text-zinc-300">
-                  Full Strumming Pattern Flow
-                </span>
-                <span className="text-[10px] font-mono text-zinc-500">
-                  ({pattern.timeSignature} · {pattern.subdivision}s · {pattern.name})
-                </span>
-              </div>
-
-              <div className="text-[11px] font-mono text-zinc-400">
-                Step <span className="text-white font-bold">{isPlaying ? currentSlotIndex + 1 : 1}</span> of {totalSlots}
-              </div>
-            </div>
-
-            {/* Horizontal Timeline Strip */}
-            <div
-              className={`grid gap-1.5 sm:gap-2.5 ${
-                totalSlots === 8
-                  ? 'grid-cols-8'
-                  : totalSlots === 16
-                  ? 'grid-cols-8 sm:grid-cols-16'
-                  : 'grid-flow-col auto-cols-fr'
-              }`}
-            >
-              {pattern.slots.map((slot, idx) => {
-                const isCurrent = isPlaying && currentSlotIndex === idx;
-                const isPast = isPlaying && currentSlotIndex > idx;
-                const isDown = slot.action === 'DOWN';
-                const isUp = slot.action === 'UP';
-                const isMute = slot.action === 'MUTE';
-                const isRest = slot.action === 'REST';
-                const isGhost = slot.action === 'GHOST';
-
-                return (
-                  <motion.div
-                    key={slot.id}
-                    animate={{
-                      scale: isCurrent ? 1.08 : 1,
-                    }}
-                    transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                    className={`relative flex flex-col items-center justify-center py-2 sm:py-3 px-1 rounded-xl border transition-all duration-150 ${
-                      isCurrent
-                        ? isDown
-                          ? 'bg-analog-accent text-white border-white ring-4 ring-analog-accent/50 shadow-lg shadow-analog-accent/40 z-10'
-                          : isUp
-                          ? 'bg-sky-500 text-white border-white ring-4 ring-sky-500/50 shadow-lg shadow-sky-500/40 z-10'
-                          : isMute
-                          ? 'bg-amber-600 text-white border-white ring-4 ring-amber-500/50 shadow-lg shadow-amber-500/40 z-10'
-                          : 'bg-zinc-700 text-white border-white ring-4 ring-zinc-500/50 shadow-lg shadow-zinc-500/40 z-10'
-                        : isPast
-                        ? 'bg-zinc-950/60 border-zinc-800/60 text-zinc-500 opacity-60'
-                        : 'bg-zinc-900/80 border-zinc-800 text-zinc-300 hover:border-zinc-700'
-                    }`}
-                  >
-                    {/* Active slot indicator marker */}
-                    {isCurrent && (
-                      <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-white shadow-xs animate-ping" />
-                    )}
-
-                    {/* Beat / Subdivision Label */}
-                    <span className="text-[10px] sm:text-xs font-mono font-bold leading-none mb-1 opacity-90">
-                      {slot.subdivisionLabel}
-                    </span>
-
-                    {/* Arrow / Action Icon */}
-                    <div className="my-0.5 sm:my-1 flex items-center justify-center">
-                      {isDown && <ArrowDown className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.8]" />}
-                      {isUp && <ArrowUp className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.8]" />}
-                      {isMute && <span className="font-display font-black text-xs sm:text-sm">✕</span>}
-                      {isGhost && <span className="font-display font-black text-xs sm:text-sm opacity-60">⇣</span>}
-                      {isRest && <span className="font-display font-bold text-xs sm:text-sm">—</span>}
-                    </div>
-
-                    {/* Action text tag */}
-                    <span className="text-[8px] sm:text-[9px] font-display font-black tracking-wider uppercase opacity-80 leading-none">
-                      {isDown ? 'DOWN' : isUp ? 'UP' : isMute ? 'MUTE' : isGhost ? 'GHOST' : 'REST'}
-                    </span>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* ───────────────────────────────────────────────────────────
-              2. CENTER STAGE: HERO FOCUS SPOTLIGHT (CURRENT STRUM ARROW)
-          ──────────────────────────────────────────────────────────── */}
-          <section className="relative my-auto py-2 sm:py-4 flex flex-col items-center justify-center w-full max-w-xl">
-            {/* Dynamic Card Container with stroke-reactive styling */}
-            <motion.div
-              layout
-              className={`relative w-full rounded-3xl border ${actionVisuals.cardBorder} bg-gradient-to-b ${actionVisuals.bgGradient} p-6 sm:p-8 md:p-10 shadow-2xl backdrop-blur-xl flex flex-col items-center text-center overflow-hidden transition-all duration-200`}
-            >
-              {/* Subtle stroke pulse ring */}
-              <AnimatePresence mode="popLayout">
+          {/* Live Focal Stroke Indicator Banner */}
+          <div className="flex flex-col sm:flex-row items-center justify-between w-full mb-4 sm:mb-6 px-1 gap-2">
+            <div className="flex items-center space-x-2.5">
+              <AnimatePresence mode="wait">
                 <motion.div
-                  key={`pulse-${currentSlotIndex}-${currentDirection}`}
-                  initial={{ opacity: 0.8, scale: 0.95 }}
-                  animate={{ opacity: 0, scale: 1.25 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.35, ease: 'easeOut' }}
-                  className="absolute inset-0 rounded-3xl pointer-events-none border-2 border-white/40"
-                />
+                  key={`${currentSlotIndex}-${currentAction}-${currentDirection}-${isPlaying}`}
+                  initial={{ scale: 0.9, opacity: 0.8 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.9, opacity: 0 }}
+                  className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-display font-black tracking-wide flex items-center space-x-2 shadow-md border ${
+                    isPlaying ? actionVisuals.badgeBg : 'bg-zinc-900 text-zinc-400 border-zinc-800'
+                  }`}
+                >
+                  {isPlaying ? (
+                    <>
+                      {currentDirection === 'down' ? (
+                        <ArrowDown className="w-4 h-4 stroke-[3]" />
+                      ) : currentDirection === 'up' ? (
+                        <ArrowUp className="w-4 h-4 stroke-[3]" />
+                      ) : (
+                        <span className="font-mono text-xs font-black">{actionVisuals.icon}</span>
+                      )}
+                      <span>{actionVisuals.title}</span>
+                    </>
+                  ) : (
+                    <span>READY TO STRUM</span>
+                  )}
+                </motion.div>
               </AnimatePresence>
 
-              {/* Current Beat & Position Tag */}
-              <div className="flex items-center space-x-2 mb-4">
-                <span className="px-3 py-1 rounded-full bg-zinc-950/80 border border-zinc-700/80 font-mono text-xs sm:text-sm font-bold text-zinc-200 tracking-wider">
-                  BEAT {currentBeat} · {currentSubdivision}
-                </span>
+              <span className="font-mono text-xs text-zinc-400">
+                {isPlaying ? `Beat ${currentBeat} · ${currentSubdivision}` : `${pattern.name}`}
+              </span>
+            </div>
 
-                <span className="px-2.5 py-1 rounded-full bg-zinc-950/80 border border-zinc-700/80 font-display text-xs font-bold text-analog-accent">
-                  {chordMode === 'single' ? 'SINGLE CHORD' : 'PROGRESSION'}
-                </span>
-              </div>
+            <div className="text-xs font-mono text-zinc-400">
+              Step <span className="text-white font-bold">{isPlaying ? currentSlotIndex + 1 : 1}</span> of {totalSlots}
+            </div>
+          </div>
 
-              {/* ─── MASSIVE DIRECTIONAL ARROW SPOTLIGHT ─── */}
-              <div className="relative my-2 sm:my-4 flex items-center justify-center">
-                <AnimatePresence mode="wait">
-                  {actionVisuals.iconType === 'down' ? (
-                    <motion.div
-                      key={`down-${currentSlotIndex}`}
-                      initial={{ y: -28, scale: 0.85, opacity: 0.5 }}
-                      animate={{ y: 0, scale: 1, opacity: 1 }}
-                      exit={{ y: 20, scale: 0.9, opacity: 0 }}
-                      transition={{ type: 'spring', stiffness: 450, damping: 18 }}
-                      className="w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full bg-analog-accent/20 border-2 border-analog-accent/60 flex items-center justify-center text-analog-accent shadow-[0_0_50px_rgba(228,91,56,0.5)]"
-                    >
-                      <ArrowDown className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 stroke-[3.2]" />
-                    </motion.div>
-                  ) : actionVisuals.iconType === 'up' ? (
-                    <motion.div
-                      key={`up-${currentSlotIndex}`}
-                      initial={{ y: 28, scale: 0.85, opacity: 0.5 }}
-                      animate={{ y: 0, scale: 1, opacity: 1 }}
-                      exit={{ y: -20, scale: 0.9, opacity: 0 }}
-                      transition={{ type: 'spring', stiffness: 450, damping: 18 }}
-                      className="w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full bg-sky-500/20 border-2 border-sky-400/60 flex items-center justify-center text-sky-400 shadow-[0_0_50px_rgba(14,165,233,0.5)]"
-                    >
-                      <ArrowUp className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 stroke-[3.2]" />
-                    </motion.div>
-                  ) : actionVisuals.iconType === 'mute' ? (
-                    <motion.div
-                      key={`mute-${currentSlotIndex}`}
-                      initial={{ scale: 0.75, opacity: 0.5 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0.9, opacity: 0 }}
-                      transition={{ type: 'spring', stiffness: 500, damping: 20 }}
-                      className="w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full bg-amber-500/20 border-2 border-amber-400/60 flex items-center justify-center text-amber-400 shadow-[0_0_50px_rgba(217,119,6,0.5)]"
-                    >
-                      <span className="font-display font-black text-5xl sm:text-6xl md:text-7xl">✕</span>
-                    </motion.div>
-                  ) : actionVisuals.iconType === 'ghost-down' ? (
-                    <motion.div
-                      key={`ghost-down-${currentSlotIndex}`}
-                      initial={{ y: -16, opacity: 0.5 }}
-                      animate={{ y: 0, opacity: 0.9 }}
-                      exit={{ y: 16, opacity: 0 }}
-                      transition={{ duration: 0.15 }}
-                      className="w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full bg-zinc-800/40 border-2 border-dashed border-zinc-500 flex items-center justify-center text-zinc-400"
-                    >
-                      <ArrowDown className="w-14 h-14 sm:w-16 sm:h-16 stroke-[2] opacity-60" />
-                    </motion.div>
-                  ) : actionVisuals.iconType === 'ghost-up' ? (
-                    <motion.div
-                      key={`ghost-up-${currentSlotIndex}`}
-                      initial={{ y: 16, opacity: 0.5 }}
-                      animate={{ y: 0, opacity: 0.9 }}
-                      exit={{ y: -16, opacity: 0 }}
-                      transition={{ duration: 0.15 }}
-                      className="w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full bg-zinc-800/40 border-2 border-dashed border-zinc-500 flex items-center justify-center text-zinc-400"
-                    >
-                      <ArrowUp className="w-14 h-14 sm:w-16 sm:h-16 stroke-[2] opacity-60" />
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key={`rest-${currentSlotIndex}`}
-                      initial={{ scale: 0.9, opacity: 0.5 }}
-                      animate={{ scale: 1, opacity: 0.85 }}
-                      exit={{ scale: 0.9, opacity: 0 }}
-                      transition={{ duration: 0.15 }}
-                      className="w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full bg-zinc-800/30 border-2 border-zinc-700 flex items-center justify-center text-zinc-400"
-                    >
-                      <span className="font-display font-black text-4xl sm:text-5xl tracking-widest text-zinc-500">—</span>
-                    </motion.div>
+          {/* ─── MASSIVE HERO STRUM FLOW GRID ─── */}
+          <div
+            className={`grid gap-2 sm:gap-3 md:gap-4 w-full ${
+              totalSlots === 8
+                ? 'grid-cols-4 sm:grid-cols-8'
+                : totalSlots === 16
+                ? 'grid-cols-4 sm:grid-cols-8 md:grid-cols-16'
+                : 'grid-flow-col auto-cols-fr'
+            }`}
+          >
+            {pattern.slots.map((slot, idx) => {
+              const isCurrent = isPlaying && currentSlotIndex === idx;
+              const isPast = isPlaying && currentSlotIndex > idx;
+              const isDown = slot.action === 'DOWN';
+              const isUp = slot.action === 'UP';
+              const isMute = slot.action === 'MUTE';
+              const isRest = slot.action === 'REST';
+              const isGhost = slot.action === 'GHOST';
+
+              return (
+                <motion.div
+                  key={slot.id}
+                  animate={{
+                    scale: isCurrent ? 1.12 : 1,
+                  }}
+                  transition={{ type: 'spring', stiffness: 500, damping: 25 }}
+                  className={`relative flex flex-col items-center justify-between py-4 sm:py-6 md:py-8 px-2 rounded-2xl border transition-all duration-150 h-32 sm:h-44 md:h-52 ${
+                    isCurrent
+                      ? isDown
+                        ? 'bg-analog-accent text-white border-white ring-4 ring-analog-accent/60 shadow-[0_0_35px_rgba(228,91,56,0.6)] z-20'
+                        : isUp
+                        ? 'bg-sky-500 text-white border-white ring-4 ring-sky-500/60 shadow-[0_0_35px_rgba(14,165,233,0.6)] z-20'
+                        : isMute
+                        ? 'bg-amber-600 text-white border-white ring-4 ring-amber-500/60 shadow-[0_0_35px_rgba(217,119,6,0.6)] z-20'
+                        : 'bg-zinc-700 text-white border-white ring-4 ring-zinc-500/60 shadow-[0_0_25px_rgba(255,255,255,0.2)] z-20'
+                      : isPast
+                      ? 'bg-zinc-950/60 border-zinc-800/60 text-zinc-600 opacity-50'
+                      : 'bg-zinc-900/80 border-zinc-800 text-zinc-300 hover:border-zinc-700'
+                  }`}
+                >
+                  {/* Active slot indicator beacon */}
+                  {isCurrent && (
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-white shadow-md animate-ping" />
                   )}
-                </AnimatePresence>
-              </div>
 
-              {/* Bold Action Title */}
-              <h2 className="font-display font-black text-2xl sm:text-3xl md:text-4xl tracking-tight text-white mt-1">
-                {actionVisuals.title}
-              </h2>
-
-              {/* Action Subtitle Advice */}
-              <p className="text-xs sm:text-sm text-zinc-300 font-sans mt-1 max-w-md">
-                {actionVisuals.subtitle}
-              </p>
-
-              {/* ─── CHORD STRING GUIDANCE & VOICING BADGE ─── */}
-              <div className="mt-5 pt-4 border-t border-zinc-800/90 w-full flex flex-col items-center">
-                {/* Active Chord String Target Badge */}
-                <div className="flex items-center space-x-2 bg-zinc-950/70 border border-zinc-800 px-3.5 py-1.5 rounded-xl">
-                  <span className="font-display text-xs font-bold text-analog-accent uppercase">
-                    {chordDef.displayName || activeChord}:
+                  {/* Beat / Subdivision Label */}
+                  <span className="text-xs sm:text-sm md:text-base font-mono font-black tracking-wider opacity-90">
+                    {slot.subdivisionLabel}
                   </span>
-                  <span className="font-mono text-xs font-semibold text-zinc-200">
-                    {stringGuidance.target}
-                  </span>
-                  {stringGuidance.skipNotice && (
-                    <span className="hidden sm:inline-block px-1.5 py-0.5 rounded bg-rose-950/70 border border-rose-800/60 text-rose-400 font-mono text-[10px] font-bold">
-                      {stringGuidance.skipNotice}
-                    </span>
-                  )}
-                </div>
 
-                {/* 6-String Target Dots (Low E to High E) */}
-                <div className="flex items-center space-x-2 sm:space-x-3 mt-3">
-                  {stringStatuses.map((str) => (
-                    <div
-                      key={str.num}
-                      className="flex flex-col items-center"
-                      title={`${str.label}: ${str.isMuted ? 'Muted / Skip' : str.isOpen ? 'Open String' : `Fret ${str.fret}`}`}
-                    >
-                      <div
-                        className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center font-mono text-[10px] sm:text-xs font-black transition-all ${
-                          str.isMuted
-                            ? 'bg-rose-950/60 border border-rose-800/80 text-rose-400'
-                            : str.isOpen
-                            ? 'bg-emerald-950/70 border border-emerald-700/80 text-emerald-300'
-                            : 'bg-zinc-800 border border-zinc-600 text-white'
-                        }`}
-                      >
-                        {str.isMuted ? '✕' : str.isOpen ? '○' : str.fret}
-                      </div>
-                      <span className="text-[8px] font-mono text-zinc-400 mt-0.5">
-                        {str.note}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-          </section>
+                  {/* Large Hero Arrow / Action Icon */}
+                  <div className="my-auto flex items-center justify-center">
+                    {isDown && (
+                      <ArrowDown className={`w-8 h-8 sm:w-11 sm:h-11 md:w-14 md:h-14 stroke-[3.2] ${isCurrent ? 'animate-bounce' : ''}`} />
+                    )}
+                    {isUp && (
+                      <ArrowUp className={`w-8 h-8 sm:w-11 sm:h-11 md:w-14 md:h-14 stroke-[3.2] ${isCurrent ? 'animate-bounce' : ''}`} />
+                    )}
+                    {isMute && (
+                      <span className="font-display font-black text-2xl sm:text-3xl md:text-4xl">✕</span>
+                    )}
+                    {isGhost && (
+                      <span className="font-display font-black text-2xl sm:text-3xl md:text-4xl opacity-50">⇣</span>
+                    )}
+                    {isRest && (
+                      <span className="font-display font-bold text-2xl sm:text-3xl md:text-4xl tracking-widest opacity-60">—</span>
+                    )}
+                  </div>
+
+                  {/* Action text tag */}
+                  <span className="text-[9px] sm:text-[10px] md:text-xs font-display font-black tracking-widest uppercase opacity-80 leading-none">
+                    {isDown ? 'DOWN' : isUp ? 'UP' : isMute ? 'MUTE' : isGhost ? 'GHOST' : 'REST'}
+                  </span>
+                </motion.div>
+              );
+            })}
+          </div>
+
+          {/* Subtitle cadence info */}
+          <div className="mt-4 sm:mt-6 text-center text-xs font-mono text-zinc-500">
+            {pattern.name} · {pattern.timeSignature} · {pattern.subdivision}s · Chord: <span className="text-analog-accent font-bold">{activeChord}</span>
+          </div>
         </main>
 
         {/* ─────────────────────────────────────────────────────────────
