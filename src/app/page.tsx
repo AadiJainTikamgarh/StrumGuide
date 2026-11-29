@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Sun, Moon } from 'lucide-react';
+import { Sun, Moon, Maximize2 } from 'lucide-react';
 import { Sidebar, NavigationTab } from '@/components/navigation/Sidebar';
 import { ThemeToggleCapsule } from '@/components/analog/ThemeToggleCapsule';
+import { FullscreenStrumSimulation } from '@/components/simulation/FullscreenStrumSimulation';
 import { PracticeStudio } from '@/components/views/PracticeStudio';
 import { PatternLibraryView } from '@/components/views/PatternLibraryView';
 import { ChordExplorerView } from '@/components/views/ChordExplorerView';
@@ -32,6 +33,7 @@ import {
 export default function Home() {
   const [activeTab, setActiveTab] = useState<NavigationTab>('practice');
   const [isDarkMode, setIsDarkMode] = useState<boolean>(false);
+  const [isSimulationOpen, setIsSimulationOpen] = useState<boolean>(false);
 
   // Pattern and rhythm parameters
   const [pattern, setPattern] = useState<StrumPattern>(PRESET_PATTERNS[0]);
@@ -507,11 +509,12 @@ export default function Home() {
         isPlaying={isPlaying}
         onTabChange={(tab) => setActiveTab(tab)}
         onToggleTheme={handleToggleTheme}
+        onOpenSimulation={() => setIsSimulationOpen(true)}
       />
 
       {/* Main Hardware Workspace Area */}
       <div className="flex-1 lg:pl-64 pb-28 sm:pb-24 lg:pb-12 flex flex-col min-w-0">
-        {/* Top Header matching reference image: Title + Subtitle + Capsule Theme Toggle */}
+        {/* Top Header matching reference image: Title + Subtitle + Actions */}
         <header className="px-3.5 sm:px-6 md:px-8 pt-3 sm:pt-6 md:pt-7 pb-2.5 sm:pb-4 flex items-center justify-between gap-3 select-none">
           <div className="min-w-0">
             {/* Mobile Header: Brand + Title Pill */}
@@ -550,8 +553,19 @@ export default function Home() {
             </p>
           </div>
 
-          {/* Capsule Sun / Moon theme toggle button matching reference UI */}
-          <div className="shrink-0">
+          {/* Header Action Controls: Fullscreen Sim Button + Theme Capsule */}
+          <div className="flex items-center space-x-2 shrink-0">
+            {/* Fullscreen Strumming Simulation Button */}
+            <button
+              onClick={() => setIsSimulationOpen(true)}
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-full border border-analog-border bg-analog-surface hover:bg-analog-elevated hover:border-analog-accent font-display text-xs font-bold text-analog-primary transition shadow-xs cursor-pointer"
+              title="Launch Fullscreen Strumming Simulation"
+            >
+              <Maximize2 className="w-3.5 h-3.5 text-analog-accent" />
+              <span className="hidden sm:inline">Simulation</span>
+            </button>
+
+            {/* Capsule Sun / Moon theme toggle button matching reference UI */}
             <ThemeToggleCapsule
               isDarkMode={isDarkMode}
               onToggleTheme={handleToggleTheme}
@@ -619,6 +633,7 @@ export default function Home() {
               onCountInBeatsChange={(b) => setCountInBeats(b)}
               onSelectPattern={handleLoadPattern}
               onAddChordBar={handleAddChordBar}
+              onOpenSimulation={() => setIsSimulationOpen(true)}
             />
           )}
 
@@ -673,6 +688,29 @@ export default function Home() {
           )}
         </main>
       </div>
+
+      {/* Fullscreen Strumming Simulation Engine */}
+      <FullscreenStrumSimulation
+        isOpen={isSimulationOpen}
+        onClose={() => setIsSimulationOpen(false)}
+        isPlaying={isPlaying}
+        bpm={bpm}
+        pattern={pattern}
+        currentSlotIndex={currentSlotIndex}
+        currentBeat={currentBeat}
+        currentSubdivision={currentSubdivision}
+        currentDirection={currentDirection}
+        currentAction={currentAction}
+        activeChord={activeChord}
+        chordMode={chordMode}
+        audioSettings={audioSettings}
+        onTogglePlay={handleTogglePlay}
+        onRestart={handleRestart}
+        onBpmChange={(newBpm) => setBpm(newBpm)}
+        onTapTempo={handleTapTempo}
+        onSelectSingleChord={handleSelectSingleChord}
+        onAudioSettingsChange={(s) => setAudioSettings(s)}
+      />
     </div>
   );
 }

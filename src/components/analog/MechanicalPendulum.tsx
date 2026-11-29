@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowDown, ArrowUp, Hand } from 'lucide-react';
+import { ArrowDown, ArrowUp, Hand, Maximize2 } from 'lucide-react';
 import { StrumAction } from '@/types/strum';
 
 // Static deterministic tick coordinates to guarantee 100% hydration matching between SSR and client
@@ -28,6 +28,7 @@ interface MechanicalPendulumProps {
   currentSubdivision: string;
   currentChord: string;
   bpm: number;
+  onOpenSimulation?: () => void;
 }
 
 export const MechanicalPendulum: React.FC<MechanicalPendulumProps> = ({
@@ -35,16 +36,30 @@ export const MechanicalPendulum: React.FC<MechanicalPendulumProps> = ({
   isCountIn,
   countInBeat,
   currentDirection,
+  onOpenSimulation,
 }) => {
   // Angle of the pendulum: -32 degrees on downstroke (pointing left to DOWN), +32 degrees on upstroke (pointing right to UP)
   const pendulumAngle = !isPlaying ? 0 : currentDirection === 'down' ? -30 : 30;
 
   return (
     <div className="relative rounded-2xl border border-analog-border bg-analog-surface p-4 sm:p-5 shadow-xs flex flex-col select-none overflow-hidden h-full">
-      {/* Card Header */}
-      <div className="flex items-center space-x-2 text-analog-primary mb-2">
-        <Hand className="w-4 h-4 text-analog-secondary" />
-        <h3 className="font-display text-sm font-bold tracking-tight">Strum Motion</h3>
+      {/* Card Header with Fullscreen Sim Trigger */}
+      <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center space-x-2 text-analog-primary">
+          <Hand className="w-4 h-4 text-analog-secondary" />
+          <h3 className="font-display text-sm font-bold tracking-tight">Strum Motion</h3>
+        </div>
+
+        {onOpenSimulation && (
+          <button
+            onClick={onOpenSimulation}
+            className="flex items-center space-x-1 px-2 py-0.5 rounded-lg border border-analog-border/70 bg-analog-bg/60 hover:bg-analog-elevated hover:border-analog-accent text-[10px] font-mono font-bold text-analog-secondary hover:text-analog-accent transition cursor-pointer"
+            title="Open Fullscreen Strumming Simulation"
+          >
+            <Maximize2 className="w-3 h-3" />
+            <span className="hidden sm:inline">Simulation</span>
+          </button>
+        )}
       </div>
 
       {/* Count-In Overlay if active */}

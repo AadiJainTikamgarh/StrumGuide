@@ -67,6 +67,7 @@ interface PracticeStudioProps {
   onCountInBeatsChange: (beats: 3 | 4) => void;
   onSelectPattern: (pattern: StrumPattern) => void;
   onAddChordBar: () => void;
+  onOpenSimulation?: () => void;
 }
 
 export const PracticeStudio: React.FC<PracticeStudioProps> = ({
@@ -118,6 +119,7 @@ export const PracticeStudio: React.FC<PracticeStudioProps> = ({
   onCountInBeatsChange,
   onSelectPattern,
   onAddChordBar,
+  onOpenSimulation,
 }) => {
   return (
     <div className="space-y-4 sm:space-y-5 min-w-0">
@@ -150,6 +152,7 @@ export const PracticeStudio: React.FC<PracticeStudioProps> = ({
             currentSubdivision={currentSubdivision}
             currentChord={activeChord}
             bpm={bpm}
+            onOpenSimulation={onOpenSimulation}
           />
         </div>
 

@@ -9,6 +9,7 @@ import {
   Library,
   Settings,
   Radio,
+  Maximize2,
 } from 'lucide-react';
 
 export type NavigationTab =
@@ -25,12 +26,14 @@ interface SidebarProps {
   isPlaying: boolean;
   onTabChange: (tab: NavigationTab) => void;
   onToggleTheme: () => void;
+  onOpenSimulation?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
   isPlaying,
   onTabChange,
+  onOpenSimulation,
 }) => {
   const navItems: { id: NavigationTab; label: string; icon: React.ReactNode }[] = [
     { id: 'practice', label: 'Practice', icon: <Home className="w-4 h-4 stroke-[2.2]" /> },
@@ -107,6 +110,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
             })}
           </nav>
         </div>
+
+        {/* Fullscreen Strumming Simulation Action Button */}
+        {onOpenSimulation && (
+          <div className="pt-3 pb-2">
+            <button
+              onClick={onOpenSimulation}
+              className="w-full flex items-center justify-center space-x-2 py-2 px-3 rounded-xl bg-analog-accent/10 border border-analog-accent/30 text-analog-accent hover:bg-analog-accent hover:text-white transition font-display text-xs font-bold shadow-xs cursor-pointer group"
+              title="Open Fullscreen Strumming Simulation"
+            >
+              <Maximize2 className="w-3.5 h-3.5 group-hover:scale-110 transition-transform" />
+              <span>Full Screen Sim</span>
+            </button>
+          </div>
+        )}
 
         {/* Bottom subtle acoustic guitar preview watermark & engine status */}
         <div className="pt-4 border-t border-analog-border/50">
