@@ -15,22 +15,22 @@ import {
   ArrowDown,
   ArrowUp,
   Smartphone,
-  Info,
   Radio,
-  Sliders,
+  Sparkles,
+  Music,
 } from 'lucide-react';
 import { StrumPattern, StrumAction, AudioSettings, ChordMode } from '@/types/strum';
 import { ALL_CHORDS, CHORD_LIBRARY } from '@/constants/chords';
 import { ExtendedChordDefinition } from '@/data/chords';
 
-// 6 Guitar strings from Low E (String 6) down to High E (String 1)
-const GUITAR_STRINGS = [
-  { index: 0, stringNum: 6, note: 'E', octave: 2, label: 'Low E', gaugePx: 3.8, wound: true },
-  { index: 1, stringNum: 5, note: 'A', octave: 2, label: 'A', gaugePx: 3.2, wound: true },
-  { index: 2, stringNum: 4, note: 'D', octave: 3, label: 'D', gaugePx: 2.5, wound: true },
-  { index: 3, stringNum: 3, note: 'G', octave: 3, label: 'G', gaugePx: 1.9, wound: false },
-  { index: 4, stringNum: 2, note: 'B', octave: 3, label: 'B', gaugePx: 1.4, wound: false },
-  { index: 5, stringNum: 1, note: 'e', octave: 4, label: 'High E', gaugePx: 1.0, wound: false },
+// 6 Guitar string labels from Low E (String 6) down to High E (String 1)
+const STRING_CONFIG = [
+  { index: 0, num: 6, note: 'E', label: '6th (Low E)' },
+  { index: 1, num: 5, note: 'A', label: '5th (A)' },
+  { index: 2, num: 4, note: 'D', label: '4th (D)' },
+  { index: 3, num: 3, note: 'G', label: '3rd (G)' },
+  { index: 4, num: 2, note: 'B', label: '2nd (B)' },
+  { index: 5, num: 1, note: 'e', label: '1st (High E)' },
 ];
 
 interface FullscreenStrumSimulationProps {
@@ -83,18 +83,14 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
   const [isPortraitMobile, setIsPortraitMobile] = useState<boolean>(false);
   const [dismissPortraitWarning, setDismissPortraitWarning] = useState<boolean>(false);
 
-  // Active vibrating strings tracker
-  const [vibratingStrings, setVibratingStrings] = useState<boolean[]>([false, false, false, false, false, false]);
-
   // Active chord definition
   const chordDef = useMemo<ExtendedChordDefinition>(() => {
     return (CHORD_LIBRARY[activeChord] as ExtendedChordDefinition) || (CHORD_LIBRARY.G as ExtendedChordDefinition);
   }, [activeChord]);
 
   // Which strings are active vs muted for the current chord
-  // stringIndex: 0 = Low E, 5 = High E
   const stringStatuses = useMemo(() => {
-    return GUITAR_STRINGS.map((str) => {
+    return STRING_CONFIG.map((str) => {
       const fret = chordDef.frets[str.index];
       const fingering = chordDef.fingering ? chordDef.fingering[str.index] : undefined;
       return {
@@ -108,56 +104,100 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
     });
   }, [chordDef]);
 
-  // Identify first playable string (baseString) and last string
-  const baseStringNum = useMemo(() => {
-    const firstPlayableIdx = stringStatuses.findIndex((s) => !s.isMuted);
-    return firstPlayableIdx >= 0 ? GUITAR_STRINGS[firstPlayableIdx].stringNum : 6;
-  }, [stringStatuses]);
-
-  // Strumming stroke guidance text
-  const strumGuidance = useMemo(() => {
-    if (currentAction === 'REST') {
+  // Musical string range guidance based on chord base string
+  const stringGuidance = useMemo(() => {
+    const base = chordDef.baseString ?? 0;
+    if (base === 0) {
       return {
-        title: 'Rest & Sustain',
-        detail: 'Hold steady rhythm — strings continue ringing',
-        badgeColor: 'bg-zinc-700/80 text-zinc-300',
+        target: 'All 6 Strings',
+        detail: 'Sweep all 6 strings from Low E (6th) to High E (1st)',
+        skipNotice: null,
       };
-    }
-    if (currentAction === 'MUTE') {
+    } else if (base === 1) {
       return {
-        title: 'Percussive Slap / Mute',
-        detail: 'Chop down across all strings with the heel of your strumming hand',
-        badgeColor: 'bg-amber-600 text-white',
-      };
-    }
-    if (currentAction === 'GHOST') {
-      return {
-        title: 'Ghost / Air Strum',
-        detail: 'Swing your hand in rhythm without contacting the strings',
-        badgeColor: 'bg-zinc-600 text-zinc-200 border border-dashed border-zinc-400',
-      };
-    }
-    if (currentDirection === 'down') {
-      if (baseStringNum === 6) {
-        return {
-          title: 'Full Down Strum (Strings 6 → 1)',
-          detail: `Sweep all 6 strings downwards from Low E to High E`,
-          badgeColor: 'bg-analog-accent text-white',
-        };
-      }
-      return {
-        title: `Down Strum (Strings ${baseStringNum} → 1)`,
-        detail: `Start on String ${baseStringNum} (${stringStatuses[6 - baseStringNum]?.note}) — Skip ${6 - baseStringNum === 1 ? 'Low E' : 'Strings 6 & 5'}!`,
-        badgeColor: 'bg-analog-accent text-white',
+        target: 'Strings 5 → 1',
+        detail: 'Sweep from A string downwards · Skip Low E (6th)',
+        skipNotice: 'Skip Low E (String 6)',
       };
     } else {
       return {
-        title: `Up Strum (Strings 1 → ${Math.max(3, baseStringNum)})`,
-        detail: `Sweep upwards from High E towards String ${Math.max(3, baseStringNum)}`,
-        badgeColor: 'bg-sky-500 text-white',
+        target: 'Strings 4 → 1',
+        detail: 'Sweep from D string downwards · Skip Strings 6 & 5',
+        skipNotice: 'Skip Low E & A (Strings 6 & 5)',
       };
     }
-  }, [currentAction, currentDirection, baseStringNum, stringStatuses]);
+  }, [chordDef]);
+
+  // Visual styling parameters based on current action & direction
+  const actionVisuals = useMemo(() => {
+    if (currentAction === 'REST') {
+      return {
+        type: 'REST',
+        title: 'REST & SUSTAIN',
+        subtitle: 'Maintain rhythmic arm motion · Let previous chord ring out',
+        badgeBg: 'bg-zinc-800 text-zinc-300 border-zinc-700',
+        glowColor: 'rgba(113, 113, 122, 0.25)',
+        arrowColor: 'text-zinc-400',
+        cardBorder: 'border-zinc-700/80',
+        bgGradient: 'from-zinc-900/90 via-zinc-900/60 to-zinc-950/90',
+        iconType: 'rest',
+      };
+    }
+
+    if (currentAction === 'GHOST') {
+      return {
+        type: 'GHOST',
+        title: 'GHOST / AIR STRUM',
+        subtitle: 'Swing strumming hand in rhythm without striking strings',
+        badgeBg: 'bg-zinc-800/90 text-zinc-300 border-dashed border-zinc-500',
+        glowColor: 'rgba(161, 161, 170, 0.25)',
+        arrowColor: 'text-zinc-400',
+        cardBorder: 'border-dashed border-zinc-600',
+        bgGradient: 'from-zinc-900/80 via-zinc-900/50 to-zinc-950/80',
+        iconType: currentDirection === 'down' ? 'ghost-down' : 'ghost-up',
+      };
+    }
+
+    if (currentAction === 'MUTE') {
+      return {
+        type: 'MUTE',
+        title: 'PERCUSSIVE SLAP',
+        subtitle: 'Chop down across strings with the heel of your hand on the beat',
+        badgeBg: 'bg-amber-600 text-white border-amber-500 shadow-md shadow-amber-600/30',
+        glowColor: 'rgba(217, 119, 6, 0.4)',
+        arrowColor: 'text-amber-400',
+        cardBorder: 'border-amber-600/60',
+        bgGradient: 'from-amber-950/50 via-zinc-900/80 to-zinc-950/90',
+        iconType: 'mute',
+      };
+    }
+
+    if (currentDirection === 'down') {
+      return {
+        type: 'DOWN',
+        title: 'DOWN STRUM',
+        subtitle: `Sweep downwards from bass towards treble · ${stringGuidance.target}`,
+        badgeBg: 'bg-analog-accent text-white border-orange-500 shadow-lg shadow-analog-accent/30',
+        glowColor: 'rgba(228, 91, 56, 0.45)',
+        arrowColor: 'text-analog-accent',
+        cardBorder: 'border-analog-accent/60',
+        bgGradient: 'from-orange-950/50 via-zinc-900/85 to-zinc-950/90',
+        iconType: 'down',
+      };
+    } else {
+      return {
+        type: 'UP',
+        title: 'UP STRUM',
+        subtitle: `Sweep upwards catching treble strings (1st → 3rd/4th)`,
+        badgeBg: 'bg-sky-500 text-white border-sky-400 shadow-lg shadow-sky-500/30',
+        glowColor: 'rgba(14, 165, 233, 0.45)',
+        arrowColor: 'text-sky-400',
+        cardBorder: 'border-sky-500/60',
+        bgGradient: 'from-sky-950/50 via-zinc-900/85 to-zinc-950/90',
+        iconType: 'up',
+      };
+    }
+  }, [currentAction, currentDirection, stringGuidance]);
 
   // Detect mobile portrait orientation
   useEffect(() => {
@@ -195,41 +235,15 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
         onBpmChange(Math.max(40, bpm - 5));
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        onRestart();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, bpm, onClose, onTogglePlay, onBpmChange]);
-
-  // Animate string vibrations on new slot tick
-  useEffect(() => {
-    if (!isPlaying || currentSlotIndex < 0) {
-      setVibratingStrings([false, false, false, false, false, false]);
-      return;
-    }
-
-    if (currentAction === 'DOWN' || currentAction === 'UP') {
-      // Trigger wave vibration on playable strings
-      const nextVibrating = stringStatuses.map((s) => !s.isMuted);
-      setVibratingStrings(nextVibrating);
-
-      const timeout = setTimeout(() => {
-        setVibratingStrings([false, false, false, false, false, false]);
-      }, 180);
-
-      return () => clearTimeout(timeout);
-    } else if (currentAction === 'MUTE') {
-      // All strings pulse briefly on slap
-      setVibratingStrings([true, true, true, true, true, true]);
-      const timeout = setTimeout(() => {
-        setVibratingStrings([false, false, false, false, false, false]);
-      }, 90);
-      return () => clearTimeout(timeout);
-    } else {
-      setVibratingStrings([false, false, false, false, false, false]);
-    }
-  }, [currentSlotIndex, isPlaying, currentAction, stringStatuses]);
+  }, [isOpen, bpm, onClose, onTogglePlay, onBpmChange, onRestart]);
 
   // Native browser fullscreen toggle
   const toggleBrowserFullscreen = useCallback(() => {
@@ -252,18 +266,21 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
 
   if (!isOpen) return null;
 
+  // Active pattern slots count
+  const totalSlots = pattern.slots.length;
+  const isMultiBar = totalSlots > 8;
+
   return (
     <AnimatePresence>
       <div
         ref={containerRef}
         className="fixed inset-0 z-50 bg-[#121311] text-[#F4F0E7] select-none flex flex-col justify-between overflow-hidden font-sans"
       >
-        {/* Subtle Acoustic Soundboard Woodgrain Texture Overlay */}
+        {/* Ambient Radial Spotlight Backlight synced to current stroke */}
         <div
-          className="absolute inset-0 pointer-events-none opacity-20 bg-cover bg-center"
+          className="absolute inset-0 pointer-events-none transition-colors duration-200"
           style={{
-            backgroundImage:
-              'radial-gradient(ellipse at 50% 50%, rgba(55, 38, 26, 0.45) 0%, rgba(18, 19, 17, 0.95) 100%)',
+            background: `radial-gradient(ellipse at 50% 50%, ${actionVisuals.glowColor} 0%, rgba(18, 19, 17, 0.95) 75%)`,
           }}
         />
 
@@ -286,7 +303,7 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
                   Rotate Phone to Landscape
                 </p>
                 <p className="text-[10px] text-zinc-400 mt-0.5">
-                  Landscape provides the ideal widescreen view of all 6 strings while holding your guitar!
+                  Landscape gives a spacious widescreen view of the rhythm arrow while holding your guitar!
                 </p>
               </div>
             </div>
@@ -301,9 +318,9 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
         )}
 
         {/* ─────────────────────────────────────────────────────────────
-            TOP HUD: NAVIGATION + STRUM DIRECTION BANNER + ACTIVE CHORD
+            TOP HUD: NAVIGATION + LIVE STATUS + ACTIVE CHORD PICKER
         ────────────────────────────────────────────────────────────── */}
-        <header className="relative z-30 px-3 sm:px-6 pt-3 sm:pt-4 pb-2 flex items-center justify-between gap-2 sm:gap-4 border-b border-zinc-800/80 bg-zinc-950/60 backdrop-blur-md">
+        <header className="relative z-30 px-3 sm:px-6 pt-3 pb-2 flex items-center justify-between gap-2 sm:gap-4 border-b border-zinc-800/80 bg-zinc-950/70 backdrop-blur-md">
           {/* Top Left: Exit Simulation & Fullscreen toggle */}
           <div className="flex items-center space-x-2">
             <button
@@ -327,29 +344,23 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
             </button>
           </div>
 
-          {/* Top Center: Live Direction & Beat Banner */}
-          <div className="flex flex-col items-center">
-            <motion.div
-              key={`${currentDirection}-${currentAction}-${currentSlotIndex}`}
-              initial={{ scale: 0.95 }}
-              animate={{ scale: 1 }}
-              className={`px-3 sm:px-4 py-1 rounded-full text-xs sm:text-sm font-display font-black tracking-wide flex items-center space-x-2 shadow-md ${strumGuidance.badgeColor}`}
-            >
-              {currentDirection === 'down' ? (
-                <ArrowDown className="w-4 h-4 stroke-[3]" />
-              ) : (
-                <ArrowUp className="w-4 h-4 stroke-[3]" />
-              )}
-              <span>{strumGuidance.title}</span>
-            </motion.div>
-
-            {/* Subtitle with string range advice */}
-            <span className="text-[10px] sm:text-[11px] font-mono text-zinc-400 mt-1 hidden xs:inline-block">
-              {strumGuidance.detail}
-            </span>
+          {/* Top Center: Simulation Title & Live Status */}
+          <div className="flex items-center space-x-2.5">
+            <div className="flex items-center space-x-2 px-3 py-1 rounded-full bg-zinc-900/90 border border-zinc-800">
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  isPlaying ? 'bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]' : 'bg-zinc-500'
+                }`}
+              />
+              <span className="font-display text-xs font-bold text-zinc-200 tracking-wide">
+                {isPlaying ? 'LIVE SIMULATION' : 'SIMULATION PAUSED'}
+              </span>
+              <span className="text-zinc-600 font-mono text-xs">|</span>
+              <span className="font-mono text-xs font-bold text-analog-accent">{bpm} BPM</span>
+            </div>
           </div>
 
-          {/* Top Right: Active Chord & Quick Switcher */}
+          {/* Top Right: Active Chord Switcher */}
           <div className="flex items-center space-x-2">
             <div className="relative">
               <select
@@ -373,188 +384,267 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
         </header>
 
         {/* ─────────────────────────────────────────────────────────────
-            CENTER STAGE: 6 GUITAR STRINGS & SOUNDHOLE STRUMMING ZONE
+            MAIN ARENA: FULL PATTERN STRIP (TOP) + HERO ARROW SPOTLIGHT (CENTER)
         ────────────────────────────────────────────────────────────── */}
-        <main className="relative flex-1 flex flex-col justify-center px-2 sm:px-6 md:px-12 py-2 max-w-7xl mx-auto w-full min-h-0 overflow-hidden">
-          {/* Fretboard Nut / Soundboard Bridge Frame */}
-          <div className="relative w-full rounded-2xl border border-zinc-800 bg-gradient-to-r from-[#1c1813] via-[#241e17] to-[#1c1813] shadow-2xl p-3 sm:p-6 overflow-hidden">
-            {/* Center Soundhole Graphic with concentric rosette inlay */}
-            <div className="absolute right-[25%] sm:right-[35%] top-1/2 -translate-y-1/2 w-48 sm:w-72 h-48 sm:h-72 rounded-full bg-[#0a0a08] border-[8px] sm:border-[12px] border-[#382b1d] shadow-inner pointer-events-none opacity-85 flex items-center justify-center">
-              {/* Inner rosette decorative rings */}
-              <div className="w-40 sm:w-60 h-40 sm:h-60 rounded-full border-2 border-dashed border-[#57432e] opacity-60" />
-              <div className="w-32 sm:w-48 h-32 sm:h-48 rounded-full border border-[#7d5d3e] opacity-40" />
+        <main className="relative z-20 flex-1 flex flex-col justify-between items-center px-3 sm:px-6 md:px-12 py-3 sm:py-5 max-w-6xl mx-auto w-full min-h-0 overflow-y-auto no-scrollbar">
+          
+          {/* ───────────────────────────────────────────────────────────
+              1. FULL STRUMMING PATTERN STRIP ("WHOLE STRUM DISPLAYED")
+          ──────────────────────────────────────────────────────────── */}
+          <section className="w-full bg-zinc-900/70 border border-zinc-800/90 backdrop-blur-md rounded-2xl p-2.5 sm:p-4 shadow-xl">
+            <div className="flex items-center justify-between mb-2 px-1">
+              <div className="flex items-center space-x-2">
+                <Music className="w-3.5 h-3.5 text-analog-accent" />
+                <span className="font-display text-xs font-bold uppercase tracking-wider text-zinc-300">
+                  Full Strumming Pattern Flow
+                </span>
+                <span className="text-[10px] font-mono text-zinc-500">
+                  ({pattern.timeSignature} · {pattern.subdivision}s · {pattern.name})
+                </span>
+              </div>
+
+              <div className="text-[11px] font-mono text-zinc-400">
+                Step <span className="text-white font-bold">{isPlaying ? currentSlotIndex + 1 : 1}</span> of {totalSlots}
+              </div>
             </div>
 
-            {/* 6 Horizontal Strings Grid */}
-            <div className="relative z-10 flex flex-col justify-between py-2 sm:py-4 gap-4 sm:gap-6 md:gap-7">
-              {stringStatuses.map((str) => {
-                const isVibrating = vibratingStrings[str.index];
-                const isCurrentBase = str.stringNum === baseStringNum;
+            {/* Horizontal Timeline Strip */}
+            <div
+              className={`grid gap-1.5 sm:gap-2.5 ${
+                totalSlots === 8
+                  ? 'grid-cols-8'
+                  : totalSlots === 16
+                  ? 'grid-cols-8 sm:grid-cols-16'
+                  : 'grid-flow-col auto-cols-fr'
+              }`}
+            >
+              {pattern.slots.map((slot, idx) => {
+                const isCurrent = isPlaying && currentSlotIndex === idx;
+                const isPast = isPlaying && currentSlotIndex > idx;
+                const isDown = slot.action === 'DOWN';
+                const isUp = slot.action === 'UP';
+                const isMute = slot.action === 'MUTE';
+                const isRest = slot.action === 'REST';
+                const isGhost = slot.action === 'GHOST';
 
                 return (
-                  <div key={str.stringNum} className="relative flex items-center group">
-                    {/* Left String Head Badge: Tuning + Fret status */}
-                    <div className="w-20 sm:w-28 md:w-36 flex items-center space-x-2 shrink-0">
-                      {/* String Number & Note badge */}
-                      <div
-                        className={`w-8 sm:w-9 h-7 sm:h-8 rounded-lg flex flex-col items-center justify-center font-mono font-bold transition-all shadow-xs ${
-                          str.isMuted
-                            ? 'bg-rose-950/80 border border-rose-800/80 text-rose-400 opacity-60'
-                            : 'bg-zinc-800/90 border border-zinc-600/70 text-zinc-100 group-hover:border-analog-accent'
-                        }`}
-                      >
-                        <span className="text-[11px] sm:text-xs font-black leading-none">{str.note}</span>
-                        <span className="text-[8px] text-zinc-400 font-mono">{str.stringNum}th</span>
-                      </div>
+                  <motion.div
+                    key={slot.id}
+                    animate={{
+                      scale: isCurrent ? 1.08 : 1,
+                    }}
+                    transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                    className={`relative flex flex-col items-center justify-center py-2 sm:py-3 px-1 rounded-xl border transition-all duration-150 ${
+                      isCurrent
+                        ? isDown
+                          ? 'bg-analog-accent text-white border-white ring-4 ring-analog-accent/50 shadow-lg shadow-analog-accent/40 z-10'
+                          : isUp
+                          ? 'bg-sky-500 text-white border-white ring-4 ring-sky-500/50 shadow-lg shadow-sky-500/40 z-10'
+                          : isMute
+                          ? 'bg-amber-600 text-white border-white ring-4 ring-amber-500/50 shadow-lg shadow-amber-500/40 z-10'
+                          : 'bg-zinc-700 text-white border-white ring-4 ring-zinc-500/50 shadow-lg shadow-zinc-500/40 z-10'
+                        : isPast
+                        ? 'bg-zinc-950/60 border-zinc-800/60 text-zinc-500 opacity-60'
+                        : 'bg-zinc-900/80 border-zinc-800 text-zinc-300 hover:border-zinc-700'
+                    }`}
+                  >
+                    {/* Active slot indicator marker */}
+                    {isCurrent && (
+                      <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-white shadow-xs animate-ping" />
+                    )}
 
-                      {/* Chord Fret Marker (Muted vs Open vs Fretted) */}
-                      <div className="flex-1 min-w-0">
-                        {str.isMuted ? (
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-rose-950/90 border border-rose-700/60 text-rose-400 font-mono text-[9px] font-bold uppercase tracking-wider">
-                            MUTE (✕)
-                          </span>
-                        ) : str.isOpen ? (
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-700/60 text-emerald-400 font-mono text-[9px] font-bold uppercase tracking-wider">
-                            OPEN (○)
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-analog-accent/20 border border-analog-accent/60 text-analog-accent font-mono text-[9px] font-bold uppercase tracking-wider">
-                            FRET {str.fret}
-                          </span>
-                        )}
-                      </div>
+                    {/* Beat / Subdivision Label */}
+                    <span className="text-[10px] sm:text-xs font-mono font-bold leading-none mb-1 opacity-90">
+                      {slot.subdivisionLabel}
+                    </span>
+
+                    {/* Arrow / Action Icon */}
+                    <div className="my-0.5 sm:my-1 flex items-center justify-center">
+                      {isDown && <ArrowDown className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.8]" />}
+                      {isUp && <ArrowUp className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.8]" />}
+                      {isMute && <span className="font-display font-black text-xs sm:text-sm">✕</span>}
+                      {isGhost && <span className="font-display font-black text-xs sm:text-sm opacity-60">⇣</span>}
+                      {isRest && <span className="font-display font-bold text-xs sm:text-sm">—</span>}
                     </div>
 
-                    {/* Horizontal Guitar String Line with real gauge thickness and vibration animation */}
-                    <div className="relative flex-1 mx-2 sm:mx-4 h-6 flex items-center">
-                      {/* Base shadow of string */}
-                      <div
-                        className="absolute inset-x-0 bg-black/80 blur-2xs"
-                        style={{ height: `${str.gaugePx + 1}px` }}
-                      />
-
-                      {/* Main Steel/Bronze Core String Wire */}
-                      <div
-                        className={`w-full transition-all duration-75 relative rounded-full ${
-                          str.isMuted
-                            ? 'bg-zinc-700/50 opacity-40'
-                            : isVibrating
-                            ? 'bg-gradient-to-r from-amber-400 via-white to-amber-300 shadow-[0_0_12px_rgba(255,200,80,0.85)] scale-y-125'
-                            : str.wound
-                            ? 'bg-gradient-to-b from-[#d9aa6a] via-[#c49250] to-[#8c6230]'
-                            : 'bg-gradient-to-b from-[#e8e8e8] via-[#c0c0c0] to-[#7f7f7f]'
-                        }`}
-                        style={{
-                          height: `${Math.max(1.2, str.gaugePx)}px`,
-                          transform: isVibrating
-                            ? `translateY(${Math.sin(Date.now() / 20) * 2}px)`
-                            : 'none',
-                        }}
-                      />
-
-                      {/* Dynamic Vibration Wave Crest */}
-                      {isVibrating && !str.isMuted && (
-                        <motion.div
-                          initial={{ opacity: 1, scaleX: 0.6 }}
-                          animate={{ opacity: 0, scaleX: 1.4 }}
-                          transition={{ duration: 0.25 }}
-                          className="absolute inset-0 bg-analog-accent/40 blur-xs rounded-full pointer-events-none"
-                        />
-                      )}
-                    </div>
-
-                    {/* Right Strum Contact Target Indicator */}
-                    <div className="w-16 sm:w-20 text-right pr-1 shrink-0">
-                      {str.isMuted ? (
-                        <span className="font-mono text-[10px] text-rose-500 font-bold">Skip</span>
-                      ) : isCurrentBase && currentDirection === 'down' ? (
-                        <span className="px-1.5 py-0.5 rounded bg-analog-accent text-white font-mono text-[9px] font-black uppercase tracking-wider shadow-xs animate-pulse">
-                          Start ↓
-                        </span>
-                      ) : (
-                        <span
-                          className={`font-mono text-[10px] ${
-                            isVibrating ? 'text-amber-400 font-bold' : 'text-zinc-600'
-                          }`}
-                        >
-                          {str.isMuted ? '' : `${Math.round(chordDef.frequencies[str.index])}Hz`}
-                        </span>
-                      )}
-                    </div>
-                  </div>
+                    {/* Action text tag */}
+                    <span className="text-[8px] sm:text-[9px] font-display font-black tracking-wider uppercase opacity-80 leading-none">
+                      {isDown ? 'DOWN' : isUp ? 'UP' : isMute ? 'MUTE' : isGhost ? 'GHOST' : 'REST'}
+                    </span>
+                  </motion.div>
                 );
               })}
             </div>
+          </section>
 
-            {/* Animated Strum Pick Sweeper Indicator */}
-            {isPlaying && (
-              <motion.div
-                animate={{
-                  top:
-                    currentDirection === 'down'
-                      ? ['15%', '85%']
-                      : ['85%', '15%'],
-                }}
-                transition={{
-                  duration: Math.max(0.08, 0.22 - (bpm / 240) * 0.1),
-                  ease: 'easeInOut',
-                }}
-                className="absolute right-[28%] sm:right-[38%] pointer-events-none z-20"
-                style={{
-                  transform: 'translate(-50%, -50%)',
-                }}
-              >
-                {/* Visual Pick Icon with directional tilt */}
-                <div
-                  className={`w-7 sm:w-9 h-8 sm:h-10 rounded-md flex items-center justify-center text-white shadow-xl transition-transform ${
-                    currentDirection === 'down'
-                      ? 'bg-analog-accent rotate-12 scale-105'
-                      : 'bg-sky-500 -rotate-12 scale-105'
-                  }`}
-                  style={{
-                    clipPath: 'polygon(50% 0%, 100% 35%, 82% 100%, 18% 100%, 0% 35%)',
-                  }}
-                >
-                  <div className="flex items-center space-x-0.5">
-                    <span className="w-0.5 h-2 bg-white rounded-full" />
-                    <span className="w-0.5 h-3 bg-white rounded-full" />
-                    <span className="w-0.5 h-2 bg-white rounded-full" />
-                  </div>
+          {/* ───────────────────────────────────────────────────────────
+              2. CENTER STAGE: HERO FOCUS SPOTLIGHT (CURRENT STRUM ARROW)
+          ──────────────────────────────────────────────────────────── */}
+          <section className="relative my-auto py-2 sm:py-4 flex flex-col items-center justify-center w-full max-w-xl">
+            {/* Dynamic Card Container with stroke-reactive styling */}
+            <motion.div
+              layout
+              className={`relative w-full rounded-3xl border ${actionVisuals.cardBorder} bg-gradient-to-b ${actionVisuals.bgGradient} p-6 sm:p-8 md:p-10 shadow-2xl backdrop-blur-xl flex flex-col items-center text-center overflow-hidden transition-all duration-200`}
+            >
+              {/* Subtle stroke pulse ring */}
+              <AnimatePresence mode="popLayout">
+                <motion.div
+                  key={`pulse-${currentSlotIndex}-${currentDirection}`}
+                  initial={{ opacity: 0.8, scale: 0.95 }}
+                  animate={{ opacity: 0, scale: 1.25 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.35, ease: 'easeOut' }}
+                  className="absolute inset-0 rounded-3xl pointer-events-none border-2 border-white/40"
+                />
+              </AnimatePresence>
+
+              {/* Current Beat & Position Tag */}
+              <div className="flex items-center space-x-2 mb-4">
+                <span className="px-3 py-1 rounded-full bg-zinc-950/80 border border-zinc-700/80 font-mono text-xs sm:text-sm font-bold text-zinc-200 tracking-wider">
+                  BEAT {currentBeat} · {currentSubdivision}
+                </span>
+
+                <span className="px-2.5 py-1 rounded-full bg-zinc-950/80 border border-zinc-700/80 font-display text-xs font-bold text-analog-accent">
+                  {chordMode === 'single' ? 'SINGLE CHORD' : 'PROGRESSION'}
+                </span>
+              </div>
+
+              {/* ─── MASSIVE DIRECTIONAL ARROW SPOTLIGHT ─── */}
+              <div className="relative my-2 sm:my-4 flex items-center justify-center">
+                <AnimatePresence mode="wait">
+                  {actionVisuals.iconType === 'down' ? (
+                    <motion.div
+                      key={`down-${currentSlotIndex}`}
+                      initial={{ y: -28, scale: 0.85, opacity: 0.5 }}
+                      animate={{ y: 0, scale: 1, opacity: 1 }}
+                      exit={{ y: 20, scale: 0.9, opacity: 0 }}
+                      transition={{ type: 'spring', stiffness: 450, damping: 18 }}
+                      className="w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full bg-analog-accent/20 border-2 border-analog-accent/60 flex items-center justify-center text-analog-accent shadow-[0_0_50px_rgba(228,91,56,0.5)]"
+                    >
+                      <ArrowDown className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 stroke-[3.2]" />
+                    </motion.div>
+                  ) : actionVisuals.iconType === 'up' ? (
+                    <motion.div
+                      key={`up-${currentSlotIndex}`}
+                      initial={{ y: 28, scale: 0.85, opacity: 0.5 }}
+                      animate={{ y: 0, scale: 1, opacity: 1 }}
+                      exit={{ y: -20, scale: 0.9, opacity: 0 }}
+                      transition={{ type: 'spring', stiffness: 450, damping: 18 }}
+                      className="w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full bg-sky-500/20 border-2 border-sky-400/60 flex items-center justify-center text-sky-400 shadow-[0_0_50px_rgba(14,165,233,0.5)]"
+                    >
+                      <ArrowUp className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 stroke-[3.2]" />
+                    </motion.div>
+                  ) : actionVisuals.iconType === 'mute' ? (
+                    <motion.div
+                      key={`mute-${currentSlotIndex}`}
+                      initial={{ scale: 0.75, opacity: 0.5 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={{ scale: 0.9, opacity: 0 }}
+                      transition={{ type: 'spring', stiffness: 500, damping: 20 }}
+                      className="w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full bg-amber-500/20 border-2 border-amber-400/60 flex items-center justify-center text-amber-400 shadow-[0_0_50px_rgba(217,119,6,0.5)]"
+                    >
+                      <span className="font-display font-black text-5xl sm:text-6xl md:text-7xl">✕</span>
+                    </motion.div>
+                  ) : actionVisuals.iconType === 'ghost-down' ? (
+                    <motion.div
+                      key={`ghost-down-${currentSlotIndex}`}
+                      initial={{ y: -16, opacity: 0.5 }}
+                      animate={{ y: 0, opacity: 0.9 }}
+                      exit={{ y: 16, opacity: 0 }}
+                      transition={{ duration: 0.15 }}
+                      className="w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full bg-zinc-800/40 border-2 border-dashed border-zinc-500 flex items-center justify-center text-zinc-400"
+                    >
+                      <ArrowDown className="w-14 h-14 sm:w-16 sm:h-16 stroke-[2] opacity-60" />
+                    </motion.div>
+                  ) : actionVisuals.iconType === 'ghost-up' ? (
+                    <motion.div
+                      key={`ghost-up-${currentSlotIndex}`}
+                      initial={{ y: 16, opacity: 0.5 }}
+                      animate={{ y: 0, opacity: 0.9 }}
+                      exit={{ y: -16, opacity: 0 }}
+                      transition={{ duration: 0.15 }}
+                      className="w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full bg-zinc-800/40 border-2 border-dashed border-zinc-500 flex items-center justify-center text-zinc-400"
+                    >
+                      <ArrowUp className="w-14 h-14 sm:w-16 sm:h-16 stroke-[2] opacity-60" />
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key={`rest-${currentSlotIndex}`}
+                      initial={{ scale: 0.9, opacity: 0.5 }}
+                      animate={{ scale: 1, opacity: 0.85 }}
+                      exit={{ scale: 0.9, opacity: 0 }}
+                      transition={{ duration: 0.15 }}
+                      className="w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full bg-zinc-800/30 border-2 border-zinc-700 flex items-center justify-center text-zinc-400"
+                    >
+                      <span className="font-display font-black text-4xl sm:text-5xl tracking-widest text-zinc-500">—</span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* Bold Action Title */}
+              <h2 className="font-display font-black text-2xl sm:text-3xl md:text-4xl tracking-tight text-white mt-1">
+                {actionVisuals.title}
+              </h2>
+
+              {/* Action Subtitle Advice */}
+              <p className="text-xs sm:text-sm text-zinc-300 font-sans mt-1 max-w-md">
+                {actionVisuals.subtitle}
+              </p>
+
+              {/* ─── CHORD STRING GUIDANCE & VOICING BADGE ─── */}
+              <div className="mt-5 pt-4 border-t border-zinc-800/90 w-full flex flex-col items-center">
+                {/* Active Chord String Target Badge */}
+                <div className="flex items-center space-x-2 bg-zinc-950/70 border border-zinc-800 px-3.5 py-1.5 rounded-xl">
+                  <span className="font-display text-xs font-bold text-analog-accent uppercase">
+                    {chordDef.displayName || activeChord}:
+                  </span>
+                  <span className="font-mono text-xs font-semibold text-zinc-200">
+                    {stringGuidance.target}
+                  </span>
+                  {stringGuidance.skipNotice && (
+                    <span className="hidden sm:inline-block px-1.5 py-0.5 rounded bg-rose-950/70 border border-rose-800/60 text-rose-400 font-mono text-[10px] font-bold">
+                      {stringGuidance.skipNotice}
+                    </span>
+                  )}
                 </div>
-              </motion.div>
-            )}
-          </div>
+
+                {/* 6-String Target Dots (Low E to High E) */}
+                <div className="flex items-center space-x-2 sm:space-x-3 mt-3">
+                  {stringStatuses.map((str) => (
+                    <div
+                      key={str.num}
+                      className="flex flex-col items-center"
+                      title={`${str.label}: ${str.isMuted ? 'Muted / Skip' : str.isOpen ? 'Open String' : `Fret ${str.fret}`}`}
+                    >
+                      <div
+                        className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center font-mono text-[10px] sm:text-xs font-black transition-all ${
+                          str.isMuted
+                            ? 'bg-rose-950/60 border border-rose-800/80 text-rose-400'
+                            : str.isOpen
+                            ? 'bg-emerald-950/70 border border-emerald-700/80 text-emerald-300'
+                            : 'bg-zinc-800 border border-zinc-600 text-white'
+                        }`}
+                      >
+                        {str.isMuted ? '✕' : str.isOpen ? '○' : str.fret}
+                      </div>
+                      <span className="text-[8px] font-mono text-zinc-400 mt-0.5">
+                        {str.note}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          </section>
         </main>
 
         {/* ─────────────────────────────────────────────────────────────
-            BOTTOM HUD: RHYTHM TIMELINE + FLOATING TRANSPORT CONTROLS
+            BOTTOM HUD: FLOATING TRANSPORT CONTROLS & HOTKEY HINTS
         ────────────────────────────────────────────────────────────── */}
-        <footer className="relative z-30 px-3 sm:px-6 pt-2 pb-3 sm:pb-4 border-t border-zinc-800/80 bg-zinc-950/70 backdrop-blur-md flex flex-col items-center gap-2.5">
-          {/* Rhythm Timeline Step Slots */}
-          <div className="flex items-center justify-center space-x-1 sm:space-x-2 w-full max-w-2xl overflow-x-auto no-scrollbar py-0.5">
-            {pattern.slots.slice(0, 8).map((slot, idx) => {
-              const isCurrent = isPlaying && currentSlotIndex % 8 === idx;
-
-              return (
-                <div
-                  key={slot.id}
-                  className={`flex flex-col items-center justify-center py-1 px-2 sm:px-3 rounded-lg border transition-all text-xs font-mono font-bold ${
-                    isCurrent
-                      ? 'bg-analog-accent text-white border-analog-accent scale-105 shadow-md ring-2 ring-analog-accent/40'
-                      : 'bg-zinc-900/80 border-zinc-800 text-zinc-400'
-                  }`}
-                >
-                  <span className="text-[10px] leading-tight font-black">{slot.subdivisionLabel}</span>
-                  <span className="text-[9px] mt-0.5 opacity-80">
-                    {slot.action === 'DOWN' ? '↓' : slot.action === 'UP' ? '↑' : slot.action === 'MUTE' ? '✕' : '—'}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-
+        <footer className="relative z-30 px-3 sm:px-6 pt-2 pb-3 sm:pb-4 border-t border-zinc-800/80 bg-zinc-950/70 backdrop-blur-md flex flex-col items-center gap-2">
           {/* Transport Console & Tempo Adjuster */}
-          <div className="flex flex-wrap items-center justify-between w-full max-w-4xl gap-3">
+          <div className="flex flex-wrap items-center justify-between w-full max-w-4xl gap-2.5 sm:gap-3">
             {/* Playback Play / Pause */}
             <div className="flex items-center space-x-2">
               <button
@@ -568,7 +658,7 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
               <button
                 onClick={onRestart}
                 className="p-2 rounded-xl bg-zinc-900 border border-zinc-700/80 text-zinc-400 hover:text-white hover:bg-zinc-800 transition cursor-pointer"
-                title="Restart playback"
+                title="Restart playback (R)"
               >
                 <RotateCcw className="w-4 h-4" />
               </button>
@@ -585,24 +675,28 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
                 <button
                   onClick={() => onBpmChange(Math.max(40, bpm - 5))}
                   className="w-6 h-6 rounded bg-zinc-800 text-zinc-300 hover:text-white flex items-center justify-center font-mono text-xs font-bold"
+                  title="-5 BPM"
                 >
                   -5
                 </button>
                 <button
                   onClick={() => onBpmChange(Math.max(40, bpm - 1))}
                   className="w-6 h-6 rounded bg-zinc-800 text-zinc-300 hover:text-white flex items-center justify-center font-mono text-xs font-bold"
+                  title="-1 BPM"
                 >
                   -1
                 </button>
                 <button
                   onClick={() => onBpmChange(Math.min(240, bpm + 1))}
                   className="w-6 h-6 rounded bg-zinc-800 text-zinc-300 hover:text-white flex items-center justify-center font-mono text-xs font-bold"
+                  title="+1 BPM"
                 >
                   +1
                 </button>
                 <button
                   onClick={() => onBpmChange(Math.min(240, bpm + 5))}
                   className="w-6 h-6 rounded bg-zinc-800 text-zinc-300 hover:text-white flex items-center justify-center font-mono text-xs font-bold"
+                  title="+5 BPM"
                 >
                   +5
                 </button>
@@ -611,6 +705,7 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
               <button
                 onClick={onTapTempo}
                 className="px-2.5 py-1 rounded-md bg-zinc-800 text-zinc-300 hover:text-analog-accent font-display text-[10px] font-bold uppercase transition ml-1"
+                title="Tap Tempo"
               >
                 Tap
               </button>
@@ -654,6 +749,22 @@ export const FullscreenStrumSimulation: React.FC<FullscreenStrumSimulationProps>
                 <span>Click</span>
               </button>
             </div>
+          </div>
+
+          {/* Keyboard Shortcut Hints */}
+          <div className="hidden sm:flex items-center space-x-4 text-[10px] font-mono text-zinc-400 mt-0.5">
+            <span>
+              <kbd className="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300">Space</kbd> Play / Pause
+            </span>
+            <span>
+              <kbd className="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300">↑ / ↓</kbd> BPM ±5
+            </span>
+            <span>
+              <kbd className="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300">R</kbd> Restart
+            </span>
+            <span>
+              <kbd className="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300">Esc</kbd> Exit Sim
+            </span>
           </div>
         </footer>
       </div>
