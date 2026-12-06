@@ -124,7 +124,7 @@ export const PatternSequencerCard: React.FC<PatternSequencerCardProps> = ({
             <ChevronDown className="w-3 h-3 text-analog-secondary absolute right-2 top-2 pointer-events-none" />
           </div>
 
-          <div className="h-4 w-[1px] bg-analog-border mx-1" />
+          <div className="hidden sm:block h-4 w-[1px] bg-analog-border mx-1" />
 
           {/* Undo, Redo, Trash */}
           <div className="flex items-center space-x-1">
@@ -212,9 +212,7 @@ export const PatternSequencerCard: React.FC<PatternSequencerCardProps> = ({
                 slotsPerBar === 6
                   ? 'grid-cols-6'
                   : slotsPerBar === 12
-                  ? 'grid-cols-6 md:grid-cols-12'
-                  : slotsPerBar === 16
-                  ? 'grid-cols-8 md:grid-cols-16'
+                  ? 'grid-cols-6 sm:grid-cols-12'
                   : 'grid-cols-8'
               }`}
             >

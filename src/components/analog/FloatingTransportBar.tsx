@@ -40,11 +40,11 @@ export const FloatingTransportBar: React.FC<FloatingTransportBarProps> = ({
   onToggleSpeedTrainer,
 }) => {
   return (
-    <div className="rounded-2xl border border-analog-border bg-analog-surface p-3 sm:p-3.5 shadow-md flex flex-col sm:flex-row items-center justify-between gap-3 select-none min-w-0">
+    <div className="rounded-2xl border border-analog-border bg-analog-surface/95 backdrop-blur-md p-2.5 sm:p-3.5 shadow-md flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3 select-none min-w-0">
       {/* Top Mobile Row: Pattern Selector & Speed Trainer on mobile */}
       <div className="flex sm:contents items-center justify-between w-full gap-2">
         {/* Left: Pattern Selector & Favorite */}
-        <div className="flex items-center space-x-2 min-w-0">
+        <div className="flex items-center space-x-1.5 sm:space-x-2 min-w-0">
           <div className="relative min-w-0">
             <select
               value={currentPattern.id}
@@ -52,7 +52,7 @@ export const FloatingTransportBar: React.FC<FloatingTransportBarProps> = ({
                 const found = PRESET_PATTERNS.find((p) => p.id === e.target.value);
                 if (found) onSelectPattern(found);
               }}
-              className="appearance-none px-3 py-1.5 pr-7 sm:px-3.5 sm:pr-8 rounded-xl bg-analog-bg border border-analog-border font-display text-xs font-bold text-analog-primary cursor-pointer hover:border-analog-secondary truncate max-w-[170px] sm:max-w-none"
+              className="appearance-none px-2.5 py-1 pr-7 sm:px-3.5 sm:py-1.5 sm:pr-8 rounded-xl bg-analog-bg border border-analog-border font-display text-xs font-bold text-analog-primary cursor-pointer hover:border-analog-secondary truncate max-w-[165px] sm:max-w-none"
             >
               {PRESET_PATTERNS.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -60,7 +60,7 @@ export const FloatingTransportBar: React.FC<FloatingTransportBarProps> = ({
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-3.5 h-3.5 text-analog-secondary absolute right-2 top-2.5 pointer-events-none" />
+            <ChevronDown className="w-3.5 h-3.5 text-analog-secondary absolute right-2 top-2 sm:top-2.5 pointer-events-none" />
           </div>
 
           <button
@@ -83,7 +83,7 @@ export const FloatingTransportBar: React.FC<FloatingTransportBarProps> = ({
                 onToggleSpeedTrainer();
               }
             }}
-            className={`px-2.5 py-1.5 rounded-xl border flex items-center space-x-2 font-display text-xs font-bold transition-all cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-analog-accent ${
+            className={`px-2 py-1 rounded-xl border flex items-center space-x-1.5 font-display text-xs font-bold transition-all cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-analog-accent ${
               speedTrainer.enabled
                 ? 'bg-analog-accent/10 border-analog-accent/60 text-analog-accent shadow-2xs'
                 : 'bg-analog-bg border-analog-border text-analog-secondary hover:text-analog-primary'
@@ -106,7 +106,7 @@ export const FloatingTransportBar: React.FC<FloatingTransportBarProps> = ({
         {/* Reset / Loop */}
         <button
           onClick={onRestart}
-          className="p-2 rounded-xl text-analog-secondary hover:text-analog-primary hover:bg-analog-elevated transition cursor-pointer"
+          className="p-1.5 sm:p-2 rounded-xl text-analog-secondary hover:text-analog-primary hover:bg-analog-elevated transition cursor-pointer"
           title="Return to start"
         >
           <RotateCcw className="w-4 h-4" />
@@ -115,7 +115,7 @@ export const FloatingTransportBar: React.FC<FloatingTransportBarProps> = ({
         {/* Skip Back */}
         <button
           onClick={onRestart}
-          className="p-2 rounded-xl text-analog-secondary hover:text-analog-primary hover:bg-analog-elevated transition cursor-pointer"
+          className="p-1.5 sm:p-2 rounded-xl text-analog-secondary hover:text-analog-primary hover:bg-analog-elevated transition cursor-pointer"
           title="Previous measure"
         >
           <SkipBack className="w-4 h-4" />
@@ -124,19 +124,19 @@ export const FloatingTransportBar: React.FC<FloatingTransportBarProps> = ({
         {/* Big Circular Orange Play / Pause Button */}
         <button
           onClick={onTogglePlay}
-          className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-analog-accent text-white flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer"
+          className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-analog-accent text-white flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer"
           title="Play / Pause (Spacebar)"
         >
           {isPlaying ? (
-            <Pause className="w-5 h-5 fill-white stroke-none" />
+            <Pause className="w-4 h-4 sm:w-5 sm:h-5 fill-white stroke-none" />
           ) : (
-            <Play className="w-5 h-5 fill-white stroke-none ml-0.5" />
+            <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-white stroke-none ml-0.5" />
           )}
         </button>
 
         {/* Skip Forward */}
         <button
-          className="p-2 rounded-xl text-analog-secondary hover:text-analog-primary hover:bg-analog-elevated transition cursor-pointer"
+          className="p-1.5 sm:p-2 rounded-xl text-analog-secondary hover:text-analog-primary hover:bg-analog-elevated transition cursor-pointer"
           title="Next measure"
         >
           <SkipForward className="w-4 h-4" />
@@ -148,7 +148,7 @@ export const FloatingTransportBar: React.FC<FloatingTransportBarProps> = ({
           role="switch"
           aria-checked={loopEnabled}
           aria-label="Toggle continuous loop"
-          className={`p-2 rounded-xl transition-all cursor-pointer relative ${
+          className={`p-1.5 sm:p-2 rounded-xl transition-all cursor-pointer relative ${
             loopEnabled
               ? 'text-analog-accent bg-analog-accent/15 border border-analog-accent/40 shadow-2xs font-bold'
               : 'text-analog-secondary hover:text-analog-primary hover:bg-analog-elevated border border-transparent'

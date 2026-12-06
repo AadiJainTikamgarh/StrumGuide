@@ -38,14 +38,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onTabChange,
   onOpenSimulation,
 }) => {
-  const navItems: { id: NavigationTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'practice', label: 'Practice', icon: <Home className="w-4 h-4 stroke-[2.2]" /> },
-    { id: 'metronome', label: 'Metronome', icon: <Gauge className="w-4 h-4 stroke-[2.2]" /> },
-    { id: 'patterns', label: 'Patterns', icon: <Music2 className="w-4 h-4 stroke-[2.2]" /> },
-    { id: 'chords', label: 'Chords', icon: <LayoutGrid className="w-4 h-4 stroke-[2.2]" /> },
-    { id: 'progressions', label: 'Progressions', icon: <GitBranch className="w-4 h-4 stroke-[2.2]" /> },
-    { id: 'library', label: 'Library', icon: <Library className="w-4 h-4 stroke-[2.2]" /> },
-    { id: 'settings', label: 'Settings', icon: <Settings className="w-4 h-4 stroke-[2.2]" /> },
+  const navItems: { id: NavigationTab; label: string; shortLabel: string; icon: React.ReactNode }[] = [
+    { id: 'practice', label: 'Practice', shortLabel: 'Practice', icon: <Home className="w-4 h-4 stroke-[2.2]" /> },
+    { id: 'metronome', label: 'Metronome', shortLabel: 'Metro', icon: <Gauge className="w-4 h-4 stroke-[2.2]" /> },
+    { id: 'patterns', label: 'Patterns', shortLabel: 'Patterns', icon: <Music2 className="w-4 h-4 stroke-[2.2]" /> },
+    { id: 'chords', label: 'Chords', shortLabel: 'Chords', icon: <LayoutGrid className="w-4 h-4 stroke-[2.2]" /> },
+    { id: 'progressions', label: 'Progressions', shortLabel: 'Songs', icon: <GitBranch className="w-4 h-4 stroke-[2.2]" /> },
+    { id: 'library', label: 'Library', shortLabel: 'Library', icon: <Library className="w-4 h-4 stroke-[2.2]" /> },
+    { id: 'settings', label: 'Settings', shortLabel: 'Settings', icon: <Settings className="w-4 h-4 stroke-[2.2]" /> },
   ];
 
   return (
@@ -153,21 +153,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* ─────────────────────────────────────────────────────────────
           MOBILE BOTTOM NAVIGATION BAR (with iOS safe-area padding)
       ────────────────────────────────────────────────────────────── */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 border-t border-analog-border bg-analog-surface/95 backdrop-blur-md px-1 sm:px-3 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] flex items-center justify-around z-50 shadow-lg select-none">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 border-t border-analog-border bg-analog-surface/95 backdrop-blur-md px-1 sm:px-3 pt-1.5 pb-[calc(0.45rem+env(safe-area-inset-bottom,0px))] grid grid-cols-7 gap-0.5 z-50 shadow-lg select-none">
         {navItems.map((item) => {
           const isActive = activeTab === item.id;
           return (
             <button
               key={item.id}
               onClick={() => onTabChange(item.id)}
-              className={`flex flex-col items-center py-1 px-0.5 sm:px-2 rounded-lg transition-all cursor-pointer ${
+              className={`relative flex flex-col items-center justify-center py-1 px-0.5 sm:px-2 rounded-lg transition-all cursor-pointer min-w-0 ${
                 isActive
                   ? 'text-analog-accent font-bold scale-105'
                   : 'text-analog-secondary hover:text-analog-primary active:scale-95'
               }`}
             >
-              <span className="shrink-0">{item.icon}</span>
-              <span className="font-mono text-[8px] sm:text-[9.5px] mt-0.5 truncate max-w-[44px] sm:max-w-none">
+              <span className="shrink-0 relative">
+                {item.icon}
+                {((item.id === 'practice' && isPlaying) ||
+                  (item.id === 'metronome' && isMetronomePlaying)) && (
+                  <span className="absolute -top-0.5 -right-1 w-1.5 h-1.5 rounded-full bg-analog-accent animate-ping" />
+                )}
+              </span>
+              <span className="font-mono text-[8.5px] sm:text-[10px] mt-0.5 leading-tight tracking-tight sm:hidden">
+                {item.shortLabel}
+              </span>
+              <span className="hidden sm:block font-mono text-[10px] mt-0.5 leading-tight truncate max-w-full">
                 {item.label}
               </span>
             </button>

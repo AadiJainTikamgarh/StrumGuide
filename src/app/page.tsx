@@ -703,7 +703,7 @@ export default function Home() {
       />
 
       {/* Main Hardware Workspace Area */}
-      <div className="flex-1 lg:pl-64 pb-36 sm:pb-32 lg:pb-14 flex flex-col min-w-0">
+      <div className="flex-1 lg:pl-64 pb-24 sm:pb-24 lg:pb-14 flex flex-col min-w-0">
         {/* Top Header matching reference image: Title + Subtitle + Actions */}
         <header className="px-3.5 sm:px-6 md:px-8 pt-3.5 sm:pt-6 md:pt-7 pb-2.5 sm:pb-4 flex items-center justify-between gap-3 select-none">
           <div className="min-w-0">

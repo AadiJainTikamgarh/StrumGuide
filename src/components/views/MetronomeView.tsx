@@ -219,11 +219,11 @@ export const MetronomeView: React.FC<MetronomeViewProps> = ({
             </span>
           </div>
 
-          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 my-auto py-2">
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-around sm:justify-between gap-3 sm:gap-4 my-auto py-2">
             {/* BPM Readout + Quick Presets */}
-            <div className="flex flex-col">
+            <div className="flex flex-col items-start">
               <div className="flex items-baseline space-x-2">
-                <span className="font-display text-5xl sm:text-6xl font-black text-analog-primary leading-none tracking-tighter">
+                <span className="font-display text-4xl sm:text-6xl font-black text-analog-primary leading-none tracking-tighter">
                   {bpm}
                 </span>
                 <span className="font-mono text-xs font-bold text-analog-secondary uppercase">
@@ -232,7 +232,7 @@ export const MetronomeView: React.FC<MetronomeViewProps> = ({
               </div>
 
               {/* Quick BPM Presets */}
-              <div className="flex items-center flex-wrap gap-1.5 mt-3">
+              <div className="flex items-center flex-wrap gap-1.5 mt-2.5 sm:mt-3">
                 {QUICK_BPMS.map((preset) => (
                   <button
                     key={preset}
@@ -338,13 +338,13 @@ export const MetronomeView: React.FC<MetronomeViewProps> = ({
             </div>
 
             {/* Vertical Fine Steppers */}
-            <div className="flex sm:flex-col gap-1.5">
+            <div className="grid grid-cols-4 sm:flex sm:flex-col gap-1.5 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-analog-border/50">
               {[5, 1, -1, -5].map((delta) => (
                 <button
                   key={delta}
                   type="button"
                   onClick={() => setBpm(bpm + delta)}
-                  className="px-2.5 py-1.5 rounded-lg border border-analog-border bg-analog-bg hover:bg-analog-elevated font-mono text-[11px] font-bold text-analog-secondary hover:text-analog-primary transition cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg border border-analog-border bg-analog-bg hover:bg-analog-elevated font-mono text-[11px] font-bold text-analog-secondary hover:text-analog-primary transition cursor-pointer text-center"
                   title={`${delta > 0 ? '+' : ''}${delta} BPM`}
                 >
                   {delta > 0 ? `+${delta}` : delta}
@@ -597,7 +597,7 @@ export const MetronomeView: React.FC<MetronomeViewProps> = ({
 
         {/* Interactive Beat Accent Pads */}
         <div className="space-y-2.5">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
             <span className="font-display text-xs font-bold uppercase tracking-wider text-analog-primary">
               Beat Accent Pattern
             </span>
@@ -607,10 +607,19 @@ export const MetronomeView: React.FC<MetronomeViewProps> = ({
           </div>
 
           <div
-            className="grid gap-2.5 sm:gap-3"
-            style={{
-              gridTemplateColumns: `repeat(${beatAccents.length}, minmax(0, 1fr))`,
-            }}
+            className={`grid gap-2 sm:gap-3 ${
+              beatAccents.length === 2
+                ? 'grid-cols-2'
+                : beatAccents.length === 3
+                ? 'grid-cols-3'
+                : beatAccents.length === 4
+                ? 'grid-cols-4'
+                : beatAccents.length === 5
+                ? 'grid-cols-3 sm:grid-cols-5'
+                : beatAccents.length === 6
+                ? 'grid-cols-3 sm:grid-cols-6'
+                : 'grid-cols-4 sm:grid-cols-7'
+            }`}
           >
             {beatAccents.map((level, idx) => {
               const isCurrentBeat = isPlaying && currentBeatIndex === idx;
@@ -621,7 +630,7 @@ export const MetronomeView: React.FC<MetronomeViewProps> = ({
                   key={`beat-pad-${idx}`}
                   type="button"
                   onClick={() => onCycleBeatAccent(idx)}
-                  className={`relative rounded-xl border p-3 sm:p-4 flex flex-col items-center justify-between min-h-[96px] sm:min-h-[110px] transition-all cursor-pointer ${
+                  className={`relative rounded-xl border p-2 sm:p-3.5 flex flex-col items-center justify-between min-h-[84px] sm:min-h-[110px] transition-all cursor-pointer ${
                     isBeatHead && level !== 'mute'
                       ? level === 'accent'
                         ? 'bg-analog-accent text-white border-analog-accent scale-[1.03] shadow-md'
@@ -691,20 +700,20 @@ export const MetronomeView: React.FC<MetronomeViewProps> = ({
             <h3 className="font-display text-sm font-bold tracking-tight">Click Sound Voice</h3>
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {VOICES.map((v) => (
               <button
                 key={v.id}
                 type="button"
                 onClick={() => onUpdateConfig({ voice: v.id })}
-                className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
+                className={`p-2.5 rounded-xl border text-left transition cursor-pointer flex sm:block items-center justify-between gap-2 ${
                   voice === v.id
                     ? 'bg-analog-accent/10 border-analog-accent text-analog-primary'
                     : 'bg-analog-bg border-analog-border text-analog-secondary hover:text-analog-primary'
                 }`}
               >
                 <span className="font-display text-xs font-bold block">{v.label}</span>
-                <span className="font-sans text-[10px] text-analog-secondary block mt-0.5">
+                <span className="font-sans text-[10px] text-analog-secondary block sm:mt-0.5">
                   {v.desc}
                 </span>
               </button>
@@ -733,61 +742,81 @@ export const MetronomeView: React.FC<MetronomeViewProps> = ({
             </div>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-3.5 sm:space-y-3">
             {/* Main Volume */}
-            <div className="flex items-center space-x-3">
-              {isMuted ? (
-                <VolumeX className="w-4 h-4 text-analog-secondary shrink-0" />
-              ) : (
-                <Volume2 className="w-4 h-4 text-analog-accent shrink-0" />
-              )}
-              <span className="font-sans text-xs font-bold text-analog-primary w-24 shrink-0">
-                Click Level
-              </span>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.01}
-                disabled={isMuted}
-                value={volume}
-                onChange={(e) => onUpdateConfig({ volume: parseFloat(e.target.value) })}
-                className={`flex-1 h-1.5 rounded-lg appearance-none cursor-pointer bg-analog-border accent-analog-accent ${
-                  isMuted ? 'opacity-40' : ''
-                }`}
-              />
-              <span className="font-mono text-xs font-bold text-analog-secondary w-9 text-right">
-                {isMuted ? '0%' : `${Math.round(volume * 100)}%`}
-              </span>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+              <div className="flex items-center justify-between sm:justify-start sm:w-28 shrink-0">
+                <div className="flex items-center space-x-2">
+                  {isMuted ? (
+                    <VolumeX className="w-4 h-4 text-analog-secondary shrink-0" />
+                  ) : (
+                    <Volume2 className="w-4 h-4 text-analog-accent shrink-0" />
+                  )}
+                  <span className="font-sans text-xs font-bold text-analog-primary">
+                    Click Level
+                  </span>
+                </div>
+                <span className="sm:hidden font-mono text-xs font-bold text-analog-secondary">
+                  {isMuted ? '0%' : `${Math.round(volume * 100)}%`}
+                </span>
+              </div>
+              <div className="flex items-center space-x-2.5 flex-1 min-w-0">
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  disabled={isMuted}
+                  value={volume}
+                  onChange={(e) => onUpdateConfig({ volume: parseFloat(e.target.value) })}
+                  className={`flex-1 h-2 sm:h-1.5 rounded-lg appearance-none cursor-pointer bg-analog-border accent-analog-accent min-w-[60px] ${
+                    isMuted ? 'opacity-40' : ''
+                  }`}
+                />
+                <span className="hidden sm:inline-block font-mono text-xs font-bold text-analog-secondary w-9 text-right shrink-0">
+                  {isMuted ? '0%' : `${Math.round(volume * 100)}%`}
+                </span>
+              </div>
             </div>
 
             {/* Subdivision Level */}
-            <div className="flex items-center space-x-3">
-              <span className="w-4 text-center font-sans text-xs text-analog-secondary shrink-0">
-                ♫
-              </span>
-              <span className="font-sans text-xs font-bold text-analog-primary w-24 shrink-0">
-                Subdivision
-              </span>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.01}
-                disabled={isMuted || subdivision === 'quarter'}
-                value={subdivisionVolume}
-                onChange={(e) =>
-                  onUpdateConfig({ subdivisionVolume: parseFloat(e.target.value) })
-                }
-                className={`flex-1 h-1.5 rounded-lg appearance-none cursor-pointer bg-analog-border accent-analog-accent ${
-                  isMuted || subdivision === 'quarter' ? 'opacity-40' : ''
-                }`}
-              />
-              <span className="font-mono text-xs font-bold text-analog-secondary w-9 text-right">
-                {subdivision === 'quarter'
-                  ? 'OFF'
-                  : `${Math.round(subdivisionVolume * 100)}%`}
-              </span>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+              <div className="flex items-center justify-between sm:justify-start sm:w-28 shrink-0">
+                <div className="flex items-center space-x-2">
+                  <span className="w-4 text-center font-sans text-xs text-analog-secondary shrink-0">
+                    ♫
+                  </span>
+                  <span className="font-sans text-xs font-bold text-analog-primary">
+                    Subdivision
+                  </span>
+                </div>
+                <span className="sm:hidden font-mono text-xs font-bold text-analog-secondary">
+                  {subdivision === 'quarter'
+                    ? 'OFF'
+                    : `${Math.round(subdivisionVolume * 100)}%`}
+                </span>
+              </div>
+              <div className="flex items-center space-x-2.5 flex-1 min-w-0">
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  disabled={isMuted || subdivision === 'quarter'}
+                  value={subdivisionVolume}
+                  onChange={(e) =>
+                    onUpdateConfig({ subdivisionVolume: parseFloat(e.target.value) })
+                  }
+                  className={`flex-1 h-2 sm:h-1.5 rounded-lg appearance-none cursor-pointer bg-analog-border accent-analog-accent min-w-[60px] ${
+                    isMuted || subdivision === 'quarter' ? 'opacity-40' : ''
+                  }`}
+                />
+                <span className="hidden sm:inline-block font-mono text-xs font-bold text-analog-secondary w-9 text-right shrink-0">
+                  {subdivision === 'quarter'
+                    ? 'OFF'
+                    : `${Math.round(subdivisionVolume * 100)}%`}
+                </span>
+              </div>
             </div>
           </div>
         </div>
