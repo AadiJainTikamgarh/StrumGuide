@@ -6,6 +6,7 @@ import { Sidebar, NavigationTab } from '@/components/navigation/Sidebar';
 import { ThemeToggleCapsule } from '@/components/analog/ThemeToggleCapsule';
 import { FullscreenStrumSimulation } from '@/components/simulation/FullscreenStrumSimulation';
 import { PracticeStudio } from '@/components/views/PracticeStudio';
+import { MetronomeView } from '@/components/views/MetronomeView';
 import { PatternLibraryView } from '@/components/views/PatternLibraryView';
 import { ChordExplorerView } from '@/components/views/ChordExplorerView';
 import { ProgressionBuilderView } from '@/components/views/ProgressionBuilderView';
@@ -13,6 +14,13 @@ import { CustomLibraryView } from '@/components/views/CustomLibraryView';
 import { ProgressView, PracticeStats } from '@/components/views/ProgressView';
 import { SettingsView } from '@/components/views/SettingsView';
 import { StrumScheduler, TickEvent } from '@/audio/scheduler';
+import {
+  StandaloneMetronomeScheduler,
+  StandaloneMetronomeConfig,
+  MetronomeTimeSignature,
+  BeatAccentLevel,
+  createDefaultBeatAccents,
+} from '@/audio/StandaloneMetronomeScheduler';
 import { SampleLoader } from '@/audio/SampleLoader';
 import { PRESET_PATTERNS, createEmptySlots } from '@/constants/presets';
 import { CHORD_LIBRARY, ALL_CHORDS } from '@/constants/chords';
@@ -83,6 +91,28 @@ export default function Home() {
 
   // Scheduler ref
   const schedulerRef = useRef<StrumScheduler | null>(null);
+
+  // Standalone Metronome state & scheduler ref
+  const [metronomeConfig, setMetronomeConfig] = useState<StandaloneMetronomeConfig>({
+    bpm: 100,
+    timeSignature: '4/4',
+    subdivision: 'quarter',
+    beatAccents: createDefaultBeatAccents('4/4'),
+    voice: 'woodblock',
+    volume: 0.75,
+    subdivisionVolume: 0.45,
+    isMuted: false,
+  });
+  const [isMetronomePlaying, setIsMetronomePlaying] = useState<boolean>(false);
+  const [metronomeBeatIndex, setMetronomeBeatIndex] = useState<number>(-1);
+  const [metronomeSubdivisionIndex, setMetronomeSubdivisionIndex] = useState<number>(0);
+  const [metronomeBarCount, setMetronomeBarCount] = useState<number>(1);
+  const [metronomeElapsedSec, setMetronomeElapsedSec] = useState<number>(0);
+  const [metronomeSameBeatSec, setMetronomeSameBeatSec] = useState<number>(0);
+  const metronomeSchedulerRef = useRef<StandaloneMetronomeScheduler | null>(null);
+  const metronomeTapTimesRef = useRef<number[]>([]);
+  const metronomeStartTimeRef = useRef<number | null>(null);
+  const metronomeBeatStartTimeRef = useRef<number | null>(null);
 
   // Practice session telemetry timer
   const playStartTimeRef = useRef<number | null>(null);
@@ -177,6 +207,137 @@ export default function Home() {
     }
   }, [pattern, effectiveProgression, audioSettings, speedTrainer, bpm, countInBeats]);
 
+  // Initialize and synchronize standalone metronome scheduler
+  useEffect(() => {
+    if (!metronomeSchedulerRef.current) {
+      metronomeSchedulerRef.current = new StandaloneMetronomeScheduler(metronomeConfig);
+      metronomeSchedulerRef.current.onTick((event) => {
+        setMetronomeBeatIndex(event.beatIndex);
+        setMetronomeSubdivisionIndex(event.subdivisionIndex);
+        setMetronomeBarCount(event.barCount);
+      });
+    }
+
+    return () => {
+      metronomeSchedulerRef.current?.stop();
+    };
+  }, []);
+
+  useEffect(() => {
+    metronomeSchedulerRef.current?.updateConfig(metronomeConfig);
+  }, [metronomeConfig]);
+
+  // Reset "same beat" timer when BPM or time signature changes while playing
+  useEffect(() => {
+    if (isMetronomePlaying) {
+      metronomeBeatStartTimeRef.current = Date.now();
+      setMetronomeSameBeatSec(0);
+    }
+  }, [metronomeConfig.bpm, metronomeConfig.timeSignature, isMetronomePlaying]);
+
+  // Update standalone metronome elapsed timers while playing
+  useEffect(() => {
+    if (!isMetronomePlaying) return;
+
+    const timer = window.setInterval(() => {
+      const now = Date.now();
+      if (metronomeStartTimeRef.current !== null) {
+        setMetronomeElapsedSec(Math.floor((now - metronomeStartTimeRef.current) / 1000));
+      }
+      if (metronomeBeatStartTimeRef.current !== null) {
+        setMetronomeSameBeatSec(Math.floor((now - metronomeBeatStartTimeRef.current) / 1000));
+      }
+    }, 250);
+
+    return () => window.clearInterval(timer);
+  }, [isMetronomePlaying]);
+
+  const handleMetronomeStop = useCallback(() => {
+    metronomeSchedulerRef.current?.stop();
+    setIsMetronomePlaying(false);
+    setMetronomeBeatIndex(-1);
+    setMetronomeSubdivisionIndex(0);
+    setMetronomeBarCount(1);
+    metronomeStartTimeRef.current = null;
+    metronomeBeatStartTimeRef.current = null;
+    setMetronomeElapsedSec(0);
+    setMetronomeSameBeatSec(0);
+  }, []);
+
+  const handleMetronomeTogglePlay = useCallback(() => {
+    if (!metronomeSchedulerRef.current) return;
+
+    if (isMetronomePlaying) {
+      handleMetronomeStop();
+    } else {
+      // Stop Practice Studio playback if running so clicks don't overlap
+      if (schedulerRef.current) {
+        schedulerRef.current.stop();
+      }
+      setIsPlaying(false);
+      setIsCountIn(false);
+      setCurrentSlotIndex(-1);
+      setCurrentAction('REST');
+
+      const now = Date.now();
+      metronomeStartTimeRef.current = now;
+      metronomeBeatStartTimeRef.current = now;
+      setMetronomeElapsedSec(0);
+      setMetronomeSameBeatSec(0);
+
+      metronomeSchedulerRef.current.start();
+      setIsMetronomePlaying(true);
+    }
+  }, [isMetronomePlaying, handleMetronomeStop]);
+
+  const handleMetronomeUpdateConfig = useCallback(
+    (partial: Partial<StandaloneMetronomeConfig>) => {
+      setMetronomeConfig((prev) => ({ ...prev, ...partial }));
+    },
+    []
+  );
+
+  const handleMetronomeTimeSignatureChange = useCallback((ts: MetronomeTimeSignature) => {
+    setMetronomeConfig((prev) => ({
+      ...prev,
+      timeSignature: ts,
+      beatAccents: createDefaultBeatAccents(ts),
+    }));
+    setMetronomeBeatIndex((idx) => (idx >= 0 ? 0 : -1));
+    setMetronomeSubdivisionIndex(0);
+  }, []);
+
+  const handleMetronomeCycleBeatAccent = useCallback((beatIdx: number) => {
+    setMetronomeConfig((prev) => {
+      const nextAccents = [...prev.beatAccents];
+      const current = nextAccents[beatIdx] ?? 'normal';
+      const next: BeatAccentLevel =
+        current === 'accent' ? 'normal' : current === 'normal' ? 'mute' : 'accent';
+      nextAccents[beatIdx] = next;
+      return { ...prev, beatAccents: nextAccents };
+    });
+  }, []);
+
+  const handleMetronomeTapTempo = useCallback(() => {
+    const now = Date.now();
+    const tapTimes = metronomeTapTimesRef.current;
+    if (tapTimes.length > 0 && now - tapTimes[tapTimes.length - 1] > 2000) {
+      tapTimes.length = 0;
+    }
+    tapTimes.push(now);
+    if (tapTimes.length >= 2) {
+      const intervals = [];
+      for (let i = 1; i < tapTimes.length; i++) {
+        intervals.push(tapTimes[i] - tapTimes[i - 1]);
+      }
+      const avgInterval = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+      const calculatedBpm = Math.round(60000 / avgInterval);
+      if (calculatedBpm >= 40 && calculatedBpm <= 240) {
+        setMetronomeConfig((prev) => ({ ...prev, bpm: calculatedBpm }));
+      }
+    }
+  }, []);
+
   // Record practice session telemetry
   const recordPracticeTelemetry = (durationSec: number) => {
     if (durationSec < 5) return;
@@ -227,11 +388,12 @@ export default function Home() {
         playStartTimeRef.current = null;
       }
     } else {
+      handleMetronomeStop();
       schedulerRef.current.start();
       setIsPlaying(true);
       playStartTimeRef.current = Date.now();
     }
-  }, [isPlaying, bpm, pattern.name]);
+  }, [isPlaying, bpm, pattern.name, handleMetronomeStop]);
 
   const handleStop = () => {
     if (schedulerRef.current) {
@@ -251,6 +413,7 @@ export default function Home() {
   };
 
   const handleRestart = () => {
+    handleMetronomeStop();
     handleStop();
     setTimeout(() => {
       schedulerRef.current?.start();
@@ -458,20 +621,38 @@ export default function Home() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).tagName === 'INPUT') return;
 
+      const isMetronomeTab = activeTab === 'metronome' && !isSimulationOpen;
+
       if (e.code === 'Space') {
         e.preventDefault();
-        handleTogglePlay();
+        if (isMetronomeTab) {
+          handleMetronomeTogglePlay();
+        } else {
+          handleTogglePlay();
+        }
       } else if (e.key === 't' || e.key === 'T') {
         e.preventDefault();
-        handleTapTempo();
+        if (isMetronomeTab) {
+          handleMetronomeTapTempo();
+        } else {
+          handleTapTempo();
+        }
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         const step = e.shiftKey ? 5 : 1;
-        setBpm((b) => Math.max(40, b - step));
+        if (isMetronomeTab) {
+          setMetronomeConfig((prev) => ({ ...prev, bpm: Math.max(40, prev.bpm - step) }));
+        } else {
+          setBpm((b) => Math.max(40, b - step));
+        }
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
         const step = e.shiftKey ? 5 : 1;
-        setBpm((b) => Math.min(240, b + step));
+        if (isMetronomeTab) {
+          setMetronomeConfig((prev) => ({ ...prev, bpm: Math.min(240, prev.bpm + step) }));
+        } else {
+          setBpm((b) => Math.min(240, b + step));
+        }
       } else if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) {
         e.preventDefault();
         if (e.shiftKey) {
@@ -487,7 +668,15 @@ export default function Home() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleTogglePlay, historyIndex, history]);
+  }, [
+    activeTab,
+    isSimulationOpen,
+    handleTogglePlay,
+    handleMetronomeTogglePlay,
+    handleMetronomeTapTempo,
+    historyIndex,
+    history,
+  ]);
 
   // Load selected pattern from library into Practice Studio
   const handleLoadPattern = (selected: StrumPattern) => {
@@ -507,6 +696,7 @@ export default function Home() {
         activeTab={activeTab}
         isDarkMode={isDarkMode}
         isPlaying={isPlaying}
+        isMetronomePlaying={isMetronomePlaying}
         onTabChange={(tab) => setActiveTab(tab)}
         onToggleTheme={handleToggleTheme}
         onOpenSimulation={() => setIsSimulationOpen(true)}
@@ -542,6 +732,7 @@ export default function Home() {
             {/* Responsive Section Title across Mobile & Desktop */}
             <h2 className="font-display text-xl sm:text-2xl md:text-3xl font-black text-analog-primary tracking-tight truncate">
               {activeTab === 'practice' && 'Practice Studio'}
+              {activeTab === 'metronome' && 'Metronome'}
               {activeTab === 'patterns' && 'Patterns Library'}
               {activeTab === 'chords' && 'Guitar Chords'}
               {activeTab === 'progressions' && 'Chord Progressions'}
@@ -549,7 +740,9 @@ export default function Home() {
               {activeTab === 'settings' && 'Settings'}
             </h2>
             <p className="font-sans italic text-[11px] sm:text-xs md:text-sm text-analog-secondary/90 mt-0.5 truncate">
-              Build steady rhythm. Master strumming patterns.
+              {activeTab === 'metronome'
+                ? 'Lock in your internal pulse. Standalone precision click track.'
+                : 'Build steady rhythm. Master strumming patterns.'}
             </p>
           </div>
 
@@ -634,6 +827,24 @@ export default function Home() {
               onSelectPattern={handleLoadPattern}
               onAddChordBar={handleAddChordBar}
               onOpenSimulation={() => setIsSimulationOpen(true)}
+            />
+          )}
+
+          {activeTab === 'metronome' && (
+            <MetronomeView
+              config={metronomeConfig}
+              isPlaying={isMetronomePlaying}
+              currentBeatIndex={metronomeBeatIndex}
+              currentSubdivisionIndex={metronomeSubdivisionIndex}
+              barCount={metronomeBarCount}
+              elapsedSeconds={metronomeElapsedSec}
+              sameBeatSeconds={metronomeSameBeatSec}
+              onUpdateConfig={handleMetronomeUpdateConfig}
+              onTimeSignatureChange={handleMetronomeTimeSignatureChange}
+              onCycleBeatAccent={handleMetronomeCycleBeatAccent}
+              onTogglePlay={handleMetronomeTogglePlay}
+              onStop={handleMetronomeStop}
+              onTapTempo={handleMetronomeTapTempo}
             />
           )}
 
